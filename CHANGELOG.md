@@ -2,6 +2,14 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.149 - 2026-11-30
+---
+
+- Took over the open Renovate updates:
+  - `fallow` 3.49.0
+  - `@&#8203;codemirror/view` 6.44.2
+  - `hono` 4.13.23
+
 ## 3.0.148 - 2026-11-29
 ---
 
