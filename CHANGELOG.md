@@ -2,6 +2,12 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.150 - 2026-12-01
+---
+
+- Took over the open Renovate updates:
+  - `ip-address` 10.7.7
+
 ## 3.0.149 - 2026-11-30
 ---
 
