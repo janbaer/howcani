@@ -2,6 +2,12 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.151 - 2026-12-02
+---
+
+- Took over the open Renovate updates:
+  - `@&#8203;codemirror/lang-markdown` 6.5.3
+
 ## 3.0.150 - 2026-12-01
 ---
 
