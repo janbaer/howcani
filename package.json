@@ -50,7 +50,7 @@
     "path-to-regexp": "8.4.2"
   },
   "dependencies": {
-    "@codemirror/lang-markdown": "6.5.2",
+    "@codemirror/lang-markdown": "6.5.3",
     "@codemirror/language": "6.13.1",
     "@codemirror/language-data": "6.5.2",
     "@codemirror/state": "6.7.6",
