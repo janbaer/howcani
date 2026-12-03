@@ -5,19 +5,19 @@
 
 ## Git hooks via simple-git-hooks
 
-Lint runs on pre-commit (under a second); build, both type checks, the fallow dead-code check and tests run on pre-push, so small commits stay fast. `simple-git-hooks` was chosen over husky (needs a `.husky` directory); it registers itself through `postinstall`. The trigger was broken import paths that only showed up in the browser. `--no-verify` is accepted: hooks are a local safety net, not CI.
+Lint runs on pre-commit (under a second); pre-push and the CI `check` job both run `bun run check:all` (pins, build, both type checks, lint, the fallow dead-code check, tests), so a new check is added in that one script and takes effect in both. The hook is the fast local feedback, CI is the gate. `simple-git-hooks` was chosen over husky (needs a `.husky` directory); it registers itself through `postinstall`. The trigger was broken import paths that only showed up in the browser. `--no-verify` is accepted because CI catches what it skips.
 
 Origin: add-git-hooks · Date: 2026-03-09
 
 ## Two type checkers, TypeScript 6 only
 
-`bun check` skips `.svelte` files, so `svelte-check` runs as `check:svelte` on pre-push, not in pre-commit, CI or Docker. It drives the TypeScript 6 compiler API, so only `typescript@6.0.3` is installed (no TypeScript 7, no `--tsgo`); TypeScript 7 alone makes it abort, and Renovate has majors disabled. `tsconfig.include` must keep `src/**/*.svelte`, it is `svelte-check`'s set of project roots, and components no TS file imports would go unchecked otherwise. Type errors are fixed by correcting types, never with `as any` or `@ts-ignore`.
+`bun check` skips `.svelte` files, so `svelte-check` runs as `check:svelte` on pre-push and in CI, not in pre-commit or Docker. It drives the TypeScript 6 compiler API, so only `typescript@6.0.3` is installed (no TypeScript 7, no `--tsgo`); TypeScript 7 alone makes it abort, and Renovate has majors disabled. `tsconfig.include` must keep `src/**/*.svelte`, it is `svelte-check`'s set of project roots, and components no TS file imports would go unchecked otherwise. Type errors are fixed by correcting types, never with `as any` or `@ts-ignore`.
 
 Origin: #153, #155 · Date: 2026-10-11
 
-## Bun version is pinned in three places, checked on pre-push
+## Bun version is pinned in three places, checked on pre-push and in CI
 
-The Dockerfile `BUN_VERSION`, `constraints.bun` in `renovate.json` and `@types/bun` in `package.json` are bumped together. `@types/bun` may lag by a patch, because it is published after the runtime and has to pass `minimumReleaseAge`; `check:bun-pins` fails only when the first two differ or `@types/bun` differs from them in major.minor. Renovate's `bun` manager sees only `@types/bun`, so #157 bumped it alone and left the image and the Renovate constraint behind. A `custom.regex` manager and a shared `bun` group now bump all three in one PR; the check runs first on pre-push to catch a hand edit that moves only one. `scripts/build-docker.sh` passes the host's `bun --version` as `BUN_VERSION`, so the fallback build uses the host's Bun, not the Dockerfile default.
+The Dockerfile `BUN_VERSION`, `constraints.bun` in `renovate.json` and `@types/bun` in `package.json` are bumped together. `@types/bun` may lag by a patch, because it is published after the runtime and has to pass `minimumReleaseAge`; `check:bun-pins` fails only when the first two differ or `@types/bun` differs from them in major.minor. Renovate's `bun` manager sees only `@types/bun`, so #157 bumped it alone and left the image and the Renovate constraint behind. A `custom.regex` manager and a shared `bun` group now bump all three in one PR; the check runs first in `check:all` to catch a hand edit that moves only one. CI installs the Bun version from the Dockerfile `ARG BUN_VERSION`, so a Dockerfile-only bump changes CI's Bun and fails `check:bun-pins`. `scripts/build-docker.sh` passes the host's `bun --version` as `BUN_VERSION`, so the fallback build uses the host's Bun, not the Dockerfile default.
 
 Origin: #202 · Date: 2026-11-19
 

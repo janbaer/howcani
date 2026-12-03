@@ -16,6 +16,7 @@
     "lint": "biome check ./src/",
     "lint:fix": "biome check --fix ./src/",
     "lint:dead": "fallow dead-code",
+    "check:all": "bun run check:bun-pins && bun run build && bun check && bun run check:svelte && bun run lint && bun run lint:dead && bun test --isolate",
     "check:bun-pins": "bun run scripts/check-bun-pins.ts",
     "check:deploy": "bun run scripts/check-deploy.ts",
     "db:migrate": "bun run src/server/db/migrate.ts",
@@ -24,7 +25,7 @@
   },
   "simple-git-hooks": {
     "pre-commit": "bun run lint",
-    "pre-push": "bun run check:bun-pins && bun run build && bun check && bun run check:svelte && bun run lint:dead && bun test --isolate"
+    "pre-push": "bun run check:all"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

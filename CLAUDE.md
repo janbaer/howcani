@@ -17,7 +17,7 @@ bun run lint         # Check with Biome (must pass before committing)
 bun run lint:fix     # Auto-fix Biome issues
 ```
 
-Tests use in-memory SQLite — no setup needed. Git hooks (via `simple-git-hooks`) enforce quality automatically: `pre-commit` runs lint, `pre-push` runs build, type checks, the dead-code check and tests. No manual invocation needed before committing or pushing.
+Tests use in-memory SQLite — no setup needed. Git hooks (via `simple-git-hooks`) enforce quality automatically: `pre-commit` runs lint, `pre-push` runs `bun run check:all` (pins, build, type checks, lint, the dead-code check and tests), the same as the CI `check` job. No manual invocation needed before committing or pushing.
 
 Tests must run with `--isolate`.
 
@@ -25,9 +25,9 @@ Jan usually has `bun run dev` running in this checkout. Check out other branches
 
 ## Release & Deployment
 
-`/forgejo-pr-merge` squash-merges the PR, then runs `/forgejo-release` on `main`: it bumps the version in `package.json`, writes the changelog entry and pushes. Neither is part of the reviewed diff. With `no-release` the merge waits for the next release; changes that only touch tooling, review rules or docs never release on their own.
+`/forgejo-pr-merge` squash-merges the PR, then runs `/forgejo-release` on `main`: it bumps the version in `package.json`, writes the changelog entry and pushes. Neither is part of the reviewed diff. With `no-release` the merge waits for the next release; changes that only touch tooling, review rules or docs never release on their own. The exception is a retry: if the last release image is missing, the next green push to `main` builds the current commit under that version.
 
-`.forgejo/workflows/docker-image.yml` then runs on the Forgejo runner for the push to `main`, but only for `main` (a `workflow_dispatch` on any other ref skips) and only when the push touches `package.json`. It skips versions already in the registry, and otherwise builds and pushes `forgejo.home.janbaer.de/jan/howcani:<version>` + `:latest`. It logs in with the `REGISTRY_TOKEN` repo secret (PAT, scope `write:package`) and reports to ntfy topic `forgejo-cicd`. Pushing `:latest` is the deploy trigger — a webhook picks it up and rolls it out automatically. No `docker-compose pull && up -d` needed.
+`.forgejo/workflows/docker-image.yml` runs on the Forgejo runner for every push to `main`, every pull request and manual dispatch. Its `check` job runs `bun run check:all` with the Bun version from the Dockerfile; the `build` job needs it, runs only on `main` (a `workflow_dispatch` on any other ref skips), skips versions already in the registry, and otherwise builds and pushes `forgejo.home.janbaer.de/jan/howcani:<version>` + `:latest`. It logs in with the `REGISTRY_TOKEN` repo secret (PAT, scope `write:package`) and reports to ntfy topic `forgejo-cicd`. Pushing `:latest` is the deploy trigger — a webhook picks it up and rolls it out automatically. No `docker-compose pull && up -d` needed.
 
 Fallback when CI is unavailable: `bun run build:docker --no-bump` builds and pushes the version already in `package.json` from the local machine. Without `--no-bump` it bumps first, taking `patch`, `minor` or `major`.
 

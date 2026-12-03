@@ -5,6 +5,12 @@
 
 The release flow itself (merge, version bump, deploy trigger) is described in `CLAUDE.md`; the mechanics of the CI workflow are commented in `.forgejo/workflows/docker-image.yml`.
 
+## Checks gate the image build
+
+The `check` job runs `bun run check:all` on every push to `main`, every pull request and manual dispatch. `build` has `needs: check`, so a red check publishes nothing; a push to `main` that is not a release still skips the build through the version check, because the version already exists in the registry. The check decides on the registry only: when a release build failed or its image is gone, the next green push to `main` builds the current `main` commit under the version in `package.json`, `no-release` changes included, and deploys it. That retry is intended; `workflow_dispatch` on `main` does the same on demand. A red `check` on `main` sends an ntfy notification like a failed build. The `paths: [package.json]` filter was dropped because a broken direct commit on `main` has to be caught when it lands, not at the next release.
+
+Satisfies: R16 · Origin: #229 · Date: 2026-12-03
+
 ## CI decides on the package API and fails closed
 
 `docker manifest inspect` was rejected for the "does this version exist" check: its non-zero exit conflates "absent" with "could not ask" and caused an accidental redeploy. The package API answers explicitly, and anything but 200 or 404 fails the job. The `docker:*-cli` images were rejected because they are Alpine without Node, so `actions/checkout` fails there; `docker-cli` comes from apt in `node:24-trixie`. The socket mount needs `container.valid_volumes: [/var/run/docker.sock]` in the runner config (ansible-homelab PR #15).
