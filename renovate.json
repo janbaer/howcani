@@ -31,12 +31,9 @@
   },
   "packageRules": [
     {
-      "matchUpdateTypes": ["patch"],
-      "groupName": "patches"
-    },
-    {
-      "matchUpdateTypes": ["minor"],
-      "groupName": null
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "non-major",
+      "schedule": ["before 6am on monday"]
     },
     {
       "matchUpdateTypes": ["major"],
