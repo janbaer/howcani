@@ -10,7 +10,7 @@
     "build:docker": "./scripts/build-docker.sh",
     "cleanup:docker": "./scripts/cleanup-docker.sh",
     "start": "NODE_ENV=production bun run src/server/index.ts",
-    "test": "bun test",
+    "test": "bun test --isolate",
     "test:watch": "bun test --watch",
     "check:svelte": "svelte-check --tsconfig ./tsconfig.json",
     "lint": "biome check ./src/",

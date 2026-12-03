@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
-import { type CreateUserDTO, type User, UserRepository } from '../../repositories/user.repository';
-import { clearTestDatabase, setupTestDatabase } from '../test-helpers';
+import { clearTestDatabase, setupTestDatabase } from '../db/test-helpers';
+import { type CreateUserDTO, type User, UserRepository } from './user.repository';
 
 describe('UserRepository Integration Tests', () => {
   let userRepo: UserRepository;
