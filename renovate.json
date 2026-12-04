@@ -8,8 +8,18 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^Dockerfile$/", "/^renovate\\.json$/"],
-      "matchStrings": ["ARG BUN_VERSION=(?<currentValue>\\S+)", "\"bun\": \"(?<currentValue>[^\"]+)\""],
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": ["ARG BUN_VERSION=(?<currentValue>\\S+)"],
+      "depNameTemplate": "bun",
+      "packageNameTemplate": "oven-sh/bun",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^bun-v(?<version>.+)$",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^renovate\\.json$/"],
+      "matchStrings": ["\"bun\": \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "bun",
       "packageNameTemplate": "oven-sh/bun",
       "datasourceTemplate": "github-releases",
