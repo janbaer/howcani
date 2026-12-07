@@ -1,7 +1,5 @@
 import type { ValidationResult } from './common';
 
-export type { ValidationResult };
-
 export interface User {
   id: string;
   username: string;
@@ -67,7 +65,7 @@ export function validatePassword(password: string | null | undefined): Validatio
   };
 }
 
-export interface CreateUserData {
+interface CreateUserData {
   username: string;
   email: string;
   password: string;

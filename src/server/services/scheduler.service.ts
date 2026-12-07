@@ -38,7 +38,7 @@ function expressionFromBackupTime(time: string): string {
   return `${localFire.getUTCMinutes()} ${localFire.getUTCHours()} * * *`;
 }
 
-export interface SchedulerJobs {
+interface SchedulerJobs {
   runBackupJob: (retentionDays: number) => Promise<void>;
   backfillEmbeddings: () => Promise<void>;
   embeddingService: Pick<typeof embeddingService, 'provider' | 'selfCheck'>;

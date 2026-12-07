@@ -164,7 +164,7 @@ export function pruneOldBackups(username: string, retentionDays: number, dir = B
   }
 }
 
-export interface BackupEntry {
+interface BackupEntry {
   filename: string;
   date: string;
   sizeBytes: number;

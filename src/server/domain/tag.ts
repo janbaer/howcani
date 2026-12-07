@@ -1,7 +1,5 @@
 import type { ValidationResult } from './common';
 
-export type { ValidationResult };
-
 export interface Tag {
   id: string;
   user_id: string;

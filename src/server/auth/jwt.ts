@@ -8,7 +8,7 @@ if (!HOWCANI_JWT_SECRET) {
 }
 const secret = new TextEncoder().encode(HOWCANI_JWT_SECRET);
 
-export type TokenKind = 'login' | 'api';
+type TokenKind = 'login' | 'api';
 
 export interface TokenPayload extends JWTPayload {
   userId: string;

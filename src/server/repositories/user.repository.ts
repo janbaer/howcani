@@ -10,7 +10,7 @@ export interface CreateUserDTO {
   passwordHash: string;
 }
 
-export interface UpdateUserDTO {
+interface UpdateUserDTO {
   username?: string;
   email?: string;
 }

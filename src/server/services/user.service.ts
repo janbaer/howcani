@@ -1,6 +1,6 @@
 import { type User, userRepository } from '../repositories';
 
-export type SafeUser = Omit<User, 'password_hash'>;
+type SafeUser = Omit<User, 'password_hash'>;
 
 function sanitizeUser(user: User): SafeUser {
   const { password_hash: _, ...safeUser } = user;

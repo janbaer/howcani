@@ -1,13 +1,13 @@
 import { createApiToken, createToken, hashPassword, verifyPassword } from '../auth';
 import { type User, userRepository } from '../repositories';
 
-export interface RegisterInput {
+interface RegisterInput {
   username: string;
   email: string;
   password: string;
 }
 
-export interface LoginInput {
+interface LoginInput {
   username: string;
   password: string;
 }

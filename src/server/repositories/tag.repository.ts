@@ -3,9 +3,7 @@ import type { Tag, TagWithCount } from '../domain/tag';
 import { randomColor } from '../domain/tag';
 import { BaseRepository } from './base.repository';
 
-export type { Tag, TagWithCount };
-
-export interface CreateTagDTO {
+interface CreateTagDTO {
   userId: string;
   name: string;
   color?: string;

@@ -214,7 +214,7 @@ export const items = {
   },
 };
 
-export interface DuplicateItem extends Item {
+interface DuplicateItem extends Item {
   relevance: number;
 }
 

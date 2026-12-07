@@ -31,12 +31,12 @@ export interface DuplicateGroup {
   duplicates: Array<ItemWithTags & { relevance: number }>;
 }
 
-export interface SearchFilters {
+interface SearchFilters {
   search?: string;
   tags?: string[];
 }
 
-export interface PaginatedItemsResult {
+interface PaginatedItemsResult {
   items: ItemWithTags[];
   total: number;
   filters: {
@@ -45,13 +45,13 @@ export interface PaginatedItemsResult {
   };
 }
 
-export interface CreateItemInput {
+interface CreateItemInput {
   question: string;
   answer?: string;
   tags?: string[];
 }
 
-export interface UpdateItemInput {
+interface UpdateItemInput {
   question?: string;
   answer?: string;
   tags?: string[];

@@ -112,17 +112,17 @@ export interface CreateItemDTO {
   answer?: string;
 }
 
-export interface UpdateItemDTO {
+interface UpdateItemDTO {
   question?: string;
   answer?: string;
 }
 
-export interface PaginationOptions {
+interface PaginationOptions {
   limit?: number;
   offset?: number;
 }
 
-export interface SearchOptions extends PaginationOptions {
+interface SearchOptions extends PaginationOptions {
   search?: string;
   tags?: string[];
   useHybrid?: boolean;

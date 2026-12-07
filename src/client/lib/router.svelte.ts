@@ -1,7 +1,7 @@
 // Dynamic History API router for Svelte 5
 // Supports parameterized route segments like /:username/items/:id
 
-export interface Route {
+interface Route {
   pattern: string;
   component: unknown;
 }
