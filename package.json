@@ -43,7 +43,7 @@
     "@codemirror/state": "$@codemirror/state",
     "@codemirror/view": "$@codemirror/view",
     "@codemirror/language": "$@codemirror/language",
-    "@hono/node-server": "1.19.17",
+    "@hono/node-server": "2.1.11",
     "hono": "4.13.23",
     "express-rate-limit": "8.7.5",
     "ip-address": "10.7.7",
