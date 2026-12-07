@@ -2,6 +2,16 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.152 - 2026-12-07
+---
+
+- Took over the open Renovate updates for the runtime dependencies:
+  - `dompurify` 3.5.1 for sanitizer fixes and more hardening of `IN_PLACE`
+  - `jose` 6.2.19, which rejects boxed `audience` options
+  - `marked` 18.4.0 for a batch of Markdown parsing fixes (lists, fences, setext headings)
+  - `svelte` 5.60.2 came along without a reason of its own
+- Cleared the two open `bun audit` advisories by moving the `@hono/node-server` override to 2.1.11 (GHSA-rmxm-3fg6-px4f, GHSA-jpvv-r467-5p4w; no fix exists on 1.x) and `cross-spawn` to 7.1.1. The MCP SDK pulls them in for a Node transport this server never loads, so nothing was exposed; the override only keeps the audit readable.
+
 ## 3.0.151 - 2026-12-02
 ---
 
