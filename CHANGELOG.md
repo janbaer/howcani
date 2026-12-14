@@ -2,6 +2,17 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.153 - 2026-12-14
+---
+
+- Took over the open Renovate updates:
+  - `@&#8203;codemirror/view` 6.44.3
+  - `express-rate-limit` 8.7.6
+  - `fallow` 3.56.0
+  - `hono` 4.13.24
+  - `jose` 6.3.1
+  - `marked` 18.4.1
+
 ## 3.0.152 - 2026-12-07
 ---
 
