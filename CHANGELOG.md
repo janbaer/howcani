@@ -2,6 +2,11 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.155 - 2026-12-16
+---
+
+- Fixed stale entries in the search index after importing a file over existing items (#235). Every such import added outdated entries, which could shift the ranking of search results. A migration rebuilds the index once at startup, so databases that are already affected are repaired without any action.
+
 ## 3.0.154 - 2026-12-16
 ---
 
