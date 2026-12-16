@@ -2,6 +2,11 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.154 - 2026-12-16
+---
+
+- Replaced the daily JSON backup with an "Export items" button in Settings (#233), because Portabase backs up the database now. The `backup:` section in `config.yaml`, `BACKUP_DIR` and `TZ` have no effect any more and can be removed. The restore section is called "Import items" and works as before.
+
 ## 3.0.153 - 2026-12-14
 ---
 
