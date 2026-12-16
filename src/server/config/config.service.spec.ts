@@ -74,15 +74,17 @@ describe('configService', () => {
     expect(cfg.embedding.model).toBe('openai/text-embedding-3-small');
     expect(cfg.embedding.dimension).toBe(1536);
     expect(cfg.embedding.allowDimensionReset).toBe(false);
-    expect(cfg.backup.enabled).toBe(false);
-    expect(cfg.backup.time).toBe('20:00');
-    expect(cfg.backup.retentionDays).toBe(7);
     expect(cfg.duplicate.threshold).toBe(80);
     expect(cfg.auth.tokenExpiration).toBe('7d');
   });
 
+  test('ignores a leftover backup section', () => {
+    writeConfig('backup:\n  enabled: true\n  time: "20:00"\n  retentionDays: 7\n');
+    expect(() => loadConfig()).not.toThrow();
+  });
+
   test('auth.tokenExpiration defaults to 7d when omitted', () => {
-    writeConfig('backup:\n  enabled: true\n');
+    writeConfig('duplicate:\n  threshold: 90\n');
     expect(loadConfig().auth.tokenExpiration).toBe('7d');
   });
 
@@ -98,7 +100,7 @@ describe('configService', () => {
   });
 
   test('auth.provider defaults to local', () => {
-    writeConfig('backup:\n  enabled: true\n');
+    writeConfig('duplicate:\n  threshold: 90\n');
     expect(loadConfig().auth.provider).toBe('local');
   });
 
@@ -122,7 +124,7 @@ describe('configService', () => {
   });
 
   test('enabled defaults to false when embedding section is omitted', () => {
-    writeConfig('backup:\n  enabled: true\n');
+    writeConfig('duplicate:\n  threshold: 90\n');
     const cfg = loadConfig();
     expect(cfg.embedding.enabled).toBe(false);
   });

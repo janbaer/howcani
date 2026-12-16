@@ -14,11 +14,12 @@ This document lists what the project must do, one requirement per line with a st
 - **R10** The system SHALL list, per item and as an overview of groups, the items whose similarity meets the configured duplicate threshold.
 - **R11** The system SHALL expose the knowledge base to AI clients via MCP under the same access rules as the API.
 - **R12** The system SHALL refuse to start when `config.yaml` is missing or invalid, when `HOWCANI_JWT_SECRET` is unset, when `auth.provider` is `oidc` and `HOWCANI_OIDC_CLIENT_SECRET` is unset, or when stored embeddings do not match the configured model.
-- **R13** When backups are enabled, the system SHALL back up every user's data daily to JSON and prune backups after the configured retention.
-- **R14** The system SHALL let a user restore their data from a backup file.
+- ~~**R13**~~ Dropped in #233: Portabase backs up the database externally, R21 covers the JSON export.
+- **R14** The system SHALL let a user import items from an exported file.
 - **R15** The system SHALL be usable on desktop, tablet and mobile. *Check:* manual, item list, detail and edit dialog on each of the three.
 - **R16** The system SHALL ship as a container image that runs as a non-root user and keeps its SQLite data on a mounted volume.
 - **R17** The system SHALL create tags implicitly when an item uses them and let the owner rename, recolor and delete them; deleting a tag removes it from its items.
-- **R18** The system SHALL let a user list and download only their own backup files.
+- ~~**R18**~~ Dropped in #233: there are no backup files on the server any more.
 - **R19** The system SHALL tell an open client when a newer version has been deployed.
 - **R20** When `auth.provider` is `oidc`, the system SHALL authenticate users via an OIDC provider, map them to existing users by username, and disable password login and registration.
+- **R21** The system SHALL let a user export their own items as a JSON file on demand.

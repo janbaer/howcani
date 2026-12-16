@@ -12,7 +12,6 @@ const cases = {
     call: () => settings.restoreBackup(new File(['{}'], 'backup.json'), false),
     endpoint: '/settings/backups/restore',
   },
-  download: { call: () => settings.downloadBackup('backup.json'), endpoint: '/settings/backups/backup.json' },
 };
 
 const handler = mock(() => {});
@@ -23,7 +22,7 @@ beforeEach(() => {
   onSessionExpired(handler);
 });
 
-describe.each(['json', 'restore', 'download'] as const)('%s call', (kind) => {
+describe.each(['json', 'restore'] as const)('%s call', (kind) => {
   test('reports an expired session when a request with a token gets 401', async () => {
     setAccessToken('expired');
     stubFetch({ [cases[kind].endpoint]: unauthorized });
@@ -112,14 +111,5 @@ describe('restore upload', () => {
     const init = fetchStub.mock.calls[0][1] ?? {};
     expect(init.body).toBeInstanceOf(FormData);
     expect(init.headers as Record<string, string>).not.toHaveProperty('Content-Type');
-  });
-});
-
-describe('download', () => {
-  test('returns null on 401', async () => {
-    setAccessToken('expired');
-    stubFetch({ [cases.download.endpoint]: unauthorized });
-
-    expect(await cases.download.call()).toBeNull();
   });
 });

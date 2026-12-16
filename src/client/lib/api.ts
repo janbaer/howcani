@@ -252,19 +252,13 @@ interface Settings {
   duplicateThreshold: number;
 }
 
-export interface BackupEntry {
-  filename: string;
-  date: string;
-  sizeBytes: number;
-}
-
 export const settings = {
   async get(): Promise<ApiResponse<Settings>> {
     return request<Settings>('/settings');
   },
 
-  async listBackups(): Promise<ApiResponse<BackupEntry[]>> {
-    return request<BackupEntry[]>('/settings/backups');
+  async exportItems(): Promise<ApiResponse<unknown>> {
+    return request<unknown>('/settings/export');
   },
 
   async restoreBackup(file: File, clearBeforeRestore: boolean): Promise<ApiResponse<{ imported: number }>> {
@@ -280,16 +274,6 @@ export const settings = {
       return { data: data as { imported: number } };
     } catch {
       return { error: { code: 'NETWORK_ERROR', message: 'Network error occurred' } };
-    }
-  },
-
-  async downloadBackup(filename: string): Promise<Blob | null> {
-    try {
-      const res = await send(`/settings/backups/${encodeURIComponent(filename)}`);
-      if (!res.ok) return null;
-      return res.blob();
-    } catch {
-      return null;
     }
   },
 };

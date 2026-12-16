@@ -179,6 +179,10 @@ export class ItemRepository extends BaseRepository<Item> {
     return { items, total };
   }
 
+  findAllByUserId(userId: string): Item[] {
+    return db.query<Item, [string]>(`SELECT * FROM items WHERE user_id = ? ORDER BY created_at DESC, id`).all(userId);
+  }
+
   update(id: string, data: UpdateItemDTO): Item | null {
     const item = this.findById(id);
     if (!item) return null;

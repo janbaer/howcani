@@ -6,9 +6,7 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: /data/howcani.db
-      BACKUP_DIR: /data/backups
       HOWCANI_CONFIG_PATH: /data/config.yaml
-      TZ: Europe/Berlin
     user: 1000:1000
     volumes:
       - ./data:/data

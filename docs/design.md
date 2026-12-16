@@ -8,7 +8,7 @@ Project-wide decisions the code does not show. Each entry names the requirements
 - `docs/services/search.md`: full-text and hybrid search
 - `docs/services/embeddings.md`: embedding config, model switch, backfill
 - `docs/services/similarity.md`: related items and duplicates
-- `docs/services/backup.md`: scheduled backup, download, restore
+- `docs/services/backup.md`: JSON export on demand, restore
 - `docs/services/mcp.md`: MCP identity and tools
 - `docs/services/auth.md`: login token lifetime, session expiry in the client
 - `docs/services/release.md`: CI image build, version injection, deploy check, update detection
@@ -29,9 +29,9 @@ Satisfies: R8, R9, R10, R14 · Origin: #32, #43, semantic-search, backup-restore
 
 ## Container pins must stay
 
-`DATABASE_URL` and `BACKUP_DIR` default to paths relative to the working directory, which would land in `/app/data` outside the volume, so `docker-compose.yml` pins both to `/data`. `HOWCANI_CONFIG_PATH` is pinned too; its default would resolve to `/app/config.yaml`, and the server refuses to start without the file. `DATABASE_URL` is only honoured with `NODE_ENV=production`, which the Dockerfile sets. `TZ` is required as well: the backup time is server-local and the container defaults to UTC. The compose healthcheck calls `/api/health`, so that route must stay. The runtime image has to be `oven/bun`, because `bun build` output is not standalone.
+`DATABASE_URL` defaults to a path relative to the working directory, which would land in `/app/data` outside the volume, so `docker-compose.yml` pins it to `/data`. `HOWCANI_CONFIG_PATH` is pinned too; its default would resolve to `/app/config.yaml`, and the server refuses to start without the file. `DATABASE_URL` is only honoured with `NODE_ENV=production`, which the Dockerfile sets. The compose healthcheck calls `/api/health`, so that route must stay. The runtime image has to be `oven/bun`, because `bun build` output is not standalone.
 
-Satisfies: R16, R13 · Origin: docker-deployment, #97, #86 · Date: 2026-05-19
+Satisfies: R16 · Origin: docker-deployment, #97, #86 · Date: 2026-05-19
 
 ## Last write wins, item edits are optimistic
 

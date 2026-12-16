@@ -155,6 +155,13 @@ export class ItemService {
     return { success: true, data: { deleted: true } };
   }
 
+  getAllItems(): ItemWithTags[] {
+    return itemRepository.findAllByUserId(this.userId).map((item) => ({
+      ...item,
+      tags: this.tagService.findTagsForItem(item.id),
+    }));
+  }
+
   getItem(itemId: string, username: string): Result<ItemWithTags> {
     const user = userService.findByUsername(username);
     if (!user) {

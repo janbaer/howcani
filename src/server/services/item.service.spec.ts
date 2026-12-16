@@ -47,6 +47,7 @@ const mockItemRepository = {
       total: userItems.length,
     };
   }),
+  findAllByUserId: mock((userId: string) => Array.from(testItems.values()).filter((i) => i.user_id === userId)),
   update: mock((id: string, data: { question?: string; answer?: string }) => {
     const item = testItems.get(id);
     if (!item) return null;
@@ -381,6 +382,23 @@ describe('ItemService', () => {
       if (result.success) return;
 
       expect(result.error.code).toBe('NOT_FOUND');
+    });
+  });
+
+  describe('getAllItems', () => {
+    test('returns all own items with tags and none of another user', () => {
+      const user = createTestUser('john');
+      const other = createTestUser('alice');
+      const itemService = new ItemService(user.id, createMockTagService(user.id) as unknown as TagService);
+      const otherService = new ItemService(other.id, createMockTagService(other.id) as unknown as TagService);
+      itemService.createItem({ question: 'First', tags: ['bun'] });
+      itemService.createItem({ question: 'Second' });
+      otherService.createItem({ question: 'Not mine' });
+
+      const items = itemService.getAllItems();
+
+      expect(items.map((i) => i.question).sort()).toEqual(['First', 'Second']);
+      expect(items.find((i) => i.question === 'First')?.tags.map((t) => t.name)).toEqual(['bun']);
     });
   });
 

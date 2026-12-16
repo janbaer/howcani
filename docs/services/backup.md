@@ -3,11 +3,11 @@
 
 # Backup
 
-## The filename is the contract
+## Export is on demand, the database backup lives elsewhere
 
-Backups are `<username>-backup-YYYY-MM-DD.json`, dated in server-local time (`TZ` from compose). Pruning parses the date from the name, and listing and download rely on the username prefix; there is no manifest and no database query. Download normalises the name with `basename` against path traversal and accepts only the prefix followed by a date and `.json`: usernames may contain `-`, so a prefix alone would let `bob` fetch the file of a user `bob-backup-x`. Change the format and list, download and pruning have to change together.
+Portabase backs up `howcani.db`, so the app has no backup job and writes no files. The export is built per request and carries what restore reads: question, answer, tag names and timestamps. Tag colors are not in the file, so a restore that clears existing data first resets them. A new item column has to be added to export and restore together; the round-trip test fails otherwise.
 
-Satisfies: R13, R18 · Origin: #54, #72 · Date: 2026-03-02
+Satisfies: R21 · Origin: #233 · Date: 2026-12-16
 
 ## Restore keeps IDs only for the same user
 

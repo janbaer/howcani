@@ -265,6 +265,46 @@ describe('ItemRepository Integration Tests', () => {
     });
   });
 
+  describe('findAllByUserId', () => {
+    test('returns every item of the user beyond the default page size', () => {
+      for (let i = 1; i <= 60; i++) {
+        itemRepo.create({ userId: testUserId, question: `Question ${i}` });
+      }
+
+      expect(itemRepo.findAllByUserId(testUserId)).toHaveLength(60);
+    });
+
+    test('excludes other users items', () => {
+      const otherUser = userRepo.create({
+        username: 'alice',
+        email: 'alice@example.com',
+        passwordHash: 'hash',
+      });
+      itemRepo.create({ userId: testUserId, question: "John's question" });
+      itemRepo.create({ userId: otherUser.id, question: "Alice's question" });
+
+      const items = itemRepo.findAllByUserId(testUserId);
+
+      expect(items.map((i) => i.question)).toEqual(["John's question"]);
+    });
+
+    test('orders by created_at descending, then by id', () => {
+      const insert = (id: string, createdAt: string) =>
+        db.run(`INSERT INTO items (id, user_id, question, answer, created_at, updated_at) VALUES (?, ?, ?, '', ?, ?)`, [
+          id,
+          testUserId,
+          id,
+          createdAt,
+          createdAt,
+        ]);
+      insert('b', '2026-01-01T00:00:00.000Z');
+      insert('a', '2026-01-01T00:00:00.000Z');
+      insert('c', '2026-01-02T00:00:00.000Z');
+
+      expect(itemRepo.findAllByUserId(testUserId).map((i) => i.id)).toEqual(['c', 'a', 'b']);
+    });
+  });
+
   describe('update', () => {
     test('updates question and answer', () => {
       const created = itemRepo.create({

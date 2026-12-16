@@ -46,7 +46,7 @@ Secrets only — all other operator configuration lives in `config.yaml` (see be
 
 ## Operator Config (`config.yaml`)
 
-Operator settings (embedding provider/model/dimension, backup schedule/retention, duplicate threshold) live in a single Zod-validated `config.yaml`, loaded once at startup by `configService` (`src/server/config/`). The server **refuses to start** if the file is missing or fails validation — no silent defaults. Changing config means edit the file and restart; there is no runtime mutation and no `PATCH /api/settings`. Copy `config.example.yaml` to get started. Secrets stay in env and are never read from the YAML.
+Operator settings (embedding provider/model/dimension, duplicate threshold) live in a single Zod-validated `config.yaml`, loaded once at startup by `configService` (`src/server/config/`). The server **refuses to start** if the file is missing or fails validation — no silent defaults. Changing config means edit the file and restart; there is no runtime mutation and no `PATCH /api/settings`. Copy `config.example.yaml` to get started. Secrets stay in env and are never read from the YAML.
 
 ## Architecture
 

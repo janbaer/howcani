@@ -72,10 +72,6 @@ export class UserRepository extends BaseRepository<User> {
     return db.query<User, [string]>(`SELECT * FROM users WHERE username = ?`).get(username);
   }
 
-  findAll(): User[] {
-    return db.query<User, []>(`SELECT * FROM users`).all();
-  }
-
   emailExists(email: string): boolean {
     return this.findByEmail(email) !== null;
   }

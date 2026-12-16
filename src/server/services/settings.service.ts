@@ -3,9 +3,6 @@ import { getConfig } from '../config/config.service';
 interface Settings {
   semanticSearchEnabled: boolean;
   duplicateThreshold: number;
-  backupEnabled: boolean;
-  backupTime: string;
-  backupRetentionDays: number;
 }
 
 class SettingsService {
@@ -14,9 +11,6 @@ class SettingsService {
     return {
       semanticSearchEnabled: config.embedding.enabled,
       duplicateThreshold: config.duplicate.threshold,
-      backupEnabled: config.backup.enabled,
-      backupTime: config.backup.time,
-      backupRetentionDays: config.backup.retentionDays,
     };
   }
 }

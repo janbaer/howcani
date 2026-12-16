@@ -1,261 +1,21 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
+import { db } from '../db/database';
 import { clearTestDatabase, setupTestDatabase } from '../db/test-helpers';
+import type { Tag } from '../domain/tag';
 import { ItemRepository } from '../repositories/item.repository';
 import { TagRepository } from '../repositories/tag.repository';
 import { UserRepository } from '../repositories/user.repository';
-
-import {
-  BackupRestoreError,
-  fetchItemsForUser,
-  listBackupsForUser,
-  pruneOldBackups,
-  restoreBackup,
-  runBackupForUser,
-  runBackupJob,
-} from './backup.service';
-
-function todayStr(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
-function dateStrDaysAgo(daysAgo: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+import { BackupRestoreError, buildExport, restoreBackup } from './backup.service';
+import type { ItemWithTags } from './item.service';
+import { createSession } from './session';
 
 beforeAll(() => {
   setupTestDatabase();
 });
 
-describe('fetchItemsForUser', () => {
-  let userRepo: UserRepository;
-  let itemRepo: ItemRepository;
-  let tagRepo: TagRepository;
-  let userId: string;
-
-  beforeEach(() => {
-    clearTestDatabase();
-    userRepo = new UserRepository();
-    itemRepo = new ItemRepository();
-    tagRepo = new TagRepository();
-    const user = userRepo.create({ username: 'alice', email: 'alice@example.com', passwordHash: 'hash' });
-    userId = user.id;
-  });
-
-  test('returns empty array when user has no items', () => {
-    const items = fetchItemsForUser(userId);
-    expect(items).toEqual([]);
-  });
-
-  test('returns items with tags grouped correctly', () => {
-    const item = itemRepo.create({ userId, question: 'What is Bun?', answer: 'A fast runtime.' });
-    const tag = tagRepo.create({ userId, name: 'bun' });
-    tagRepo.setItemTags(item.id, [tag.id]);
-
-    const items = fetchItemsForUser(userId);
-
-    expect(items).toHaveLength(1);
-    expect(items[0].id).toBe(item.id);
-    expect(items[0].question).toBe('What is Bun?');
-    expect(items[0].answer).toBe('A fast runtime.');
-    expect(items[0].tags).toEqual(['bun']);
-  });
-
-  test('groups multiple tags onto a single item', () => {
-    const item = itemRepo.create({ userId, question: 'Q?', answer: 'A' });
-    const t1 = tagRepo.create({ userId, name: 'bun' });
-    const t2 = tagRepo.create({ userId, name: 'typescript' });
-    tagRepo.setItemTags(item.id, [t1.id, t2.id]);
-
-    const items = fetchItemsForUser(userId);
-
-    expect(items[0].tags).toContain('bun');
-    expect(items[0].tags).toContain('typescript');
-    expect(items[0].tags).toHaveLength(2);
-  });
-
-  test('returns empty tags array for item with no tags', () => {
-    itemRepo.create({ userId, question: 'Q?', answer: 'A' });
-
-    const items = fetchItemsForUser(userId);
-
-    expect(items[0].tags).toEqual([]);
-  });
-
-  test('returns only items belonging to the specified user', () => {
-    const other = userRepo.create({ username: 'bob', email: 'bob@example.com', passwordHash: 'hash' });
-    itemRepo.create({ userId, question: 'Alice Q', answer: 'A' });
-    itemRepo.create({ userId: other.id, question: 'Bob Q', answer: 'B' });
-
-    const items = fetchItemsForUser(userId);
-
-    expect(items).toHaveLength(1);
-    expect(items[0].question).toBe('Alice Q');
-  });
-});
-
-describe('pruneOldBackups', () => {
-  let tmpDir: string;
-
-  beforeEach(() => {
-    tmpDir = mkdtempSync(join(tmpdir(), 'howcani-backup-'));
-  });
-
-  afterEach(() => {
-    rmSync(tmpDir, { recursive: true });
-  });
-
-  test('deletes backup files older than retention days', () => {
-    writeFileSync(join(tmpDir, `alice-backup-${dateStrDaysAgo(10)}.json`), '{}');
-
-    pruneOldBackups('alice', 7, tmpDir);
-
-    expect(readdirSync(tmpDir)).toHaveLength(0);
-  });
-
-  test('keeps backup files within the retention window', () => {
-    writeFileSync(join(tmpDir, `alice-backup-${dateStrDaysAgo(3)}.json`), '{}');
-
-    pruneOldBackups('alice', 7, tmpDir);
-
-    expect(readdirSync(tmpDir)).toHaveLength(1);
-  });
-
-  test('ignores files belonging to other users', () => {
-    writeFileSync(join(tmpDir, `bob-backup-${dateStrDaysAgo(10)}.json`), '{}');
-
-    pruneOldBackups('alice', 7, tmpDir);
-
-    expect(readdirSync(tmpDir)).toHaveLength(1);
-  });
-
-  test('does nothing when backup directory does not exist', () => {
-    expect(() => pruneOldBackups('alice', 7, '/nonexistent/path/xyz')).not.toThrow();
-  });
-});
-
-describe('runBackupForUser', () => {
-  let tmpDir: string;
-  let userRepo: UserRepository;
-  let itemRepo: ItemRepository;
-  let userId: string;
-
-  beforeEach(() => {
-    clearTestDatabase();
-    tmpDir = mkdtempSync(join(tmpdir(), 'howcani-backup-'));
-    userRepo = new UserRepository();
-    itemRepo = new ItemRepository();
-    const user = userRepo.create({ username: 'alice', email: 'alice@example.com', passwordHash: 'hash' });
-    userId = user.id;
-  });
-
-  afterEach(() => {
-    rmSync(tmpDir, { recursive: true });
-  });
-
-  test('writes a backup file for today', async () => {
-    itemRepo.create({ userId, question: 'Q?', answer: 'A' });
-    const backupUser = { id: userId, username: 'alice' };
-
-    await runBackupForUser(backupUser, 7, tmpDir);
-
-    expect(existsSync(join(tmpDir, `alice-backup-${todayStr()}.json`))).toBe(true);
-  });
-
-  test('backup file contains correct structure and items', async () => {
-    itemRepo.create({ userId, question: 'What is Bun?', answer: 'A fast runtime.' });
-    const backupUser = { id: userId, username: 'alice' };
-
-    await runBackupForUser(backupUser, 7, tmpDir);
-
-    const content = JSON.parse(readFileSync(join(tmpDir, `alice-backup-${todayStr()}.json`), 'utf-8'));
-    expect(content.version).toBe(1);
-    expect(content.username).toBe('alice');
-    expect(content.exportedAt).toBeDefined();
-    expect(content.items).toHaveLength(1);
-    expect(content.items[0].question).toBe('What is Bun?');
-  });
-
-  test('skips write when today backup file already exists', async () => {
-    const existingPath = join(tmpDir, `alice-backup-${todayStr()}.json`);
-    writeFileSync(existingPath, '{"version":1,"username":"alice","exportedAt":"sentinel","items":[]}');
-    const backupUser = { id: userId, username: 'alice' };
-
-    await runBackupForUser(backupUser, 7, tmpDir);
-
-    const content = JSON.parse(readFileSync(existingPath, 'utf-8'));
-    expect(content.exportedAt).toBe('sentinel');
-  });
-
-  test('prunes old backup files after writing', async () => {
-    const oldFile = join(tmpDir, `alice-backup-${dateStrDaysAgo(10)}.json`);
-    writeFileSync(oldFile, '{}');
-    const backupUser = { id: userId, username: 'alice' };
-
-    await runBackupForUser(backupUser, 7, tmpDir);
-
-    expect(existsSync(oldFile)).toBe(false);
-    expect(existsSync(join(tmpDir, `alice-backup-${todayStr()}.json`))).toBe(true);
-  });
-});
-
-describe('listBackupsForUser', () => {
-  let tmpDir: string;
-
-  beforeEach(() => {
-    tmpDir = mkdtempSync(join(tmpdir(), 'howcani-backup-'));
-  });
-
-  afterEach(() => {
-    rmSync(tmpDir, { recursive: true });
-  });
-
-  test('returns empty array when directory does not exist', () => {
-    expect(listBackupsForUser('alice', '/nonexistent/path/xyz')).toEqual([]);
-  });
-
-  test('returns empty array when no backup files for the user exist', () => {
-    writeFileSync(join(tmpDir, 'bob-backup-2026-01-01.json'), '{}');
-    expect(listBackupsForUser('alice', tmpDir)).toEqual([]);
-  });
-
-  test('returns entries with filename, date and sizeBytes', () => {
-    const content = '{"version":1}';
-    writeFileSync(join(tmpDir, 'alice-backup-2026-03-10.json'), content);
-
-    const entries = listBackupsForUser('alice', tmpDir);
-
-    expect(entries).toHaveLength(1);
-    expect(entries[0].filename).toBe('alice-backup-2026-03-10.json');
-    expect(entries[0].date).toBe('2026-03-10');
-    expect(entries[0].sizeBytes).toBe(Buffer.byteLength(content));
-  });
-
-  test('returns entries sorted newest-first', () => {
-    writeFileSync(join(tmpDir, 'alice-backup-2026-03-08.json'), '{}');
-    writeFileSync(join(tmpDir, 'alice-backup-2026-03-10.json'), '{}');
-    writeFileSync(join(tmpDir, 'alice-backup-2026-03-09.json'), '{}');
-
-    const entries = listBackupsForUser('alice', tmpDir);
-
-    expect(entries.map((e) => e.date)).toEqual(['2026-03-10', '2026-03-09', '2026-03-08']);
-  });
-
-  test('ignores files with invalid date format', () => {
-    writeFileSync(join(tmpDir, 'alice-backup-not-a-date.json'), '{}');
-    expect(listBackupsForUser('alice', tmpDir)).toEqual([]);
-  });
-
-  test('ignores files belonging to other users', () => {
-    writeFileSync(join(tmpDir, 'bob-backup-2026-03-10.json'), '{}');
-    expect(listBackupsForUser('alice', tmpDir)).toEqual([]);
-  });
-});
+function exportFor(userId: string, username: string) {
+  return buildExport(username, createSession(userId, username).itemService.getAllItems());
+}
 
 function makeBackupItem(overrides: Record<string, unknown> = {}) {
   return {
@@ -314,7 +74,7 @@ describe('restoreBackup', () => {
 
     restoreBackup(userId, backup, false);
 
-    const items = fetchItemsForUser(userId);
+    const items = exportFor(userId, 'alice').items;
     expect(items[0].tags).toContain('bun');
     expect(items[0].tags).toContain('typescript');
   });
@@ -350,16 +110,13 @@ describe('restoreBackup', () => {
     expect(result.items[0].question).toBe('New Q?');
   });
 
-  test('works cross-user: imports into the authenticated user regardless of username in backup', async () => {
+  test('works cross-user: imports into the authenticated user regardless of username in backup', () => {
     const otherUser = userRepo.create({ username: 'bob', email: 'bob@example.com', passwordHash: 'hash' });
     const bobItem = itemRepo.create({ userId: otherUser.id, question: 'Bob item', answer: 'B' });
     const tag = tagRepo.create({ userId: otherUser.id, name: 'bob-tag' });
     tagRepo.setItemTags(itemRepo.findByUserId(otherUser.id).items[0].id, [tag.id]);
 
-    const tmpDir = mkdtempSync(join(tmpdir(), 'howcani-restore-'));
-    await runBackupForUser({ id: otherUser.id, username: 'bob' }, 7, tmpDir);
-    const backup = JSON.parse(readFileSync(join(tmpDir, `bob-backup-${todayStr()}.json`), 'utf-8'));
-    rmSync(tmpDir, { recursive: true });
+    const backup = JSON.parse(JSON.stringify(exportFor(otherUser.id, 'bob')));
 
     restoreBackup(userId, backup, false);
 
@@ -404,7 +161,7 @@ describe('restoreBackup', () => {
     expect(carolsItem?.user_id).toBe(owner.id);
     expect(carolsItem?.question).toBe('Carol Q?');
     expect(carolsItem?.answer).toBe('Carol A');
-    const carolTags = fetchItemsForUser(owner.id);
+    const carolTags = exportFor(owner.id, 'carol').items;
     expect(carolTags).toHaveLength(1);
     expect(carolTags[0].id).toBe(original.id);
     expect(carolTags[0].tags).toEqual(['carol-tag']);
@@ -415,7 +172,7 @@ describe('restoreBackup', () => {
 
     restoreBackup(userId, backup, false);
 
-    const items = fetchItemsForUser(userId);
+    const items = exportFor(userId, 'alice').items;
     expect(items).toHaveLength(1);
     expect(items[0].id).not.toBe('tagged-item');
     expect(items[0].tags).toEqual(['imported', 'shared']);
@@ -428,36 +185,108 @@ describe('restoreBackup', () => {
   });
 });
 
-describe('runBackupJob', () => {
-  let tmpDir: string;
-  let userRepo: UserRepository;
-  let itemRepo: ItemRepository;
+describe('buildExport', () => {
+  test('maps items to the backup format with tag names', () => {
+    const items = [
+      {
+        id: 'item-1',
+        user_id: 'user-1',
+        question: 'Q?',
+        answer: 'A',
+        created_at: '2026-01-01T00:00:00.000Z',
+        updated_at: '2026-02-01T00:00:00.000Z',
+        tags: [{ id: 't1', user_id: 'user-1', name: 'bun', color: 'ffffff', created_at: '2026-01-01T00:00:00.000Z' }],
+      },
+    ] satisfies ItemWithTags[];
+
+    const file = buildExport('alice', items);
+
+    expect(file).toMatchObject({ version: 1, username: 'alice' });
+    expect(new Date(file.exportedAt).toISOString()).toBe(file.exportedAt);
+    expect(file.items).toEqual([
+      {
+        id: 'item-1',
+        question: 'Q?',
+        answer: 'A',
+        tags: ['bun'],
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-02-01T00:00:00.000Z',
+      },
+    ]);
+  });
+});
+
+describe('export and restore round trip', () => {
+  const NOT_EXPORTED_TAG_FIELDS = ['id', 'user_id', 'color', 'created_at'] as const;
+  const COLUMNS_SET_BY_TEST = ['id', 'user_id', 'question', 'answer', 'created_at', 'updated_at'];
+
+  let userId: string;
 
   beforeEach(() => {
     clearTestDatabase();
-    tmpDir = mkdtempSync(join(tmpdir(), 'howcani-backup-'));
-    userRepo = new UserRepository();
-    itemRepo = new ItemRepository();
+    userId = new UserRepository().create({
+      username: 'alice',
+      email: 'alice@example.com',
+      passwordHash: 'hash',
+    }).id;
   });
 
-  afterEach(() => {
-    rmSync(tmpDir, { recursive: true });
-  });
+  function distinctValue(type: string, seed: number): string | number {
+    if (type === 'TEXT') return `non-default-${seed}`;
+    if (type === 'INTEGER') return 1000 + seed;
+    if (type === 'REAL') return seed + 0.5;
+    throw new Error(`No distinct value for column type ${type}`);
+  }
 
-  test('iterates all users and writes one backup per user', async () => {
-    const alice = userRepo.create({ username: 'alice', email: 'alice@example.com', passwordHash: 'hash' });
-    const bob = userRepo.create({ username: 'bob', email: 'bob@example.com', passwordHash: 'hash' });
-    itemRepo.create({ userId: alice.id, question: 'Alice?', answer: 'A' });
-    itemRepo.create({ userId: bob.id, question: 'Bob?', answer: 'B' });
+  function withoutNotExportedFields(items: ItemWithTags[]) {
+    return items.map((item) => ({
+      ...item,
+      tags: item.tags.map((tag) => {
+        const exported: Partial<Tag> = { ...tag };
+        for (const field of NOT_EXPORTED_TAG_FIELDS) delete exported[field];
+        return exported;
+      }),
+    }));
+  }
 
-    await runBackupJob(7, tmpDir);
+  function readItems(): ItemWithTags[] {
+    return createSession(userId, 'alice').itemService.getAllItems();
+  }
 
-    expect(existsSync(join(tmpDir, `alice-backup-${todayStr()}.json`))).toBe(true);
-    expect(existsSync(join(tmpDir, `bob-backup-${todayStr()}.json`))).toBe(true);
-  });
+  test('restores every item field except those listed as not exported', () => {
+    const { itemService } = createSession(userId, 'alice');
+    const created = [
+      itemService.createItem({ question: 'First?', answer: 'One', tags: ['bun', 'typescript'] }),
+      itemService.createItem({ question: 'Second?', answer: '**Two**', tags: ['bun'] }),
+      itemService.createItem({ question: 'Third?', answer: 'Three' }),
+    ].map((result) => {
+      if (!result.success) throw new Error(result.error.message);
+      return result.data;
+    });
+    const extraColumns = db
+      .query<{ name: string; type: string }, []>('PRAGMA table_info(items)')
+      .all()
+      .filter((column) => !COLUMNS_SET_BY_TEST.includes(column.name));
+    created.forEach((item, index) => {
+      db.run(`UPDATE items SET created_at = ?, updated_at = ? WHERE id = ?`, [
+        `2026-01-0${index + 1}T10:00:00.000Z`,
+        `2026-02-0${index + 1}T11:30:00.000Z`,
+        item.id,
+      ]);
+      extraColumns.forEach((column, columnIndex) => {
+        db.run(`UPDATE items SET ${column.name} = ? WHERE id = ?`, [
+          distinctValue(column.type, index * 10 + columnIndex),
+          item.id,
+        ]);
+      });
+    });
+    const before = readItems();
+    expect(before).toHaveLength(3);
+    for (const item of before) expect(item.created_at).not.toBe(item.updated_at);
 
-  test('runs without error when no users exist', async () => {
-    await expect(runBackupJob(7, tmpDir)).resolves.toBeUndefined();
-    expect(readdirSync(tmpDir)).toHaveLength(0);
+    const exported = JSON.parse(JSON.stringify(exportFor(userId, 'alice')));
+    restoreBackup(userId, exported, true);
+
+    expect(withoutNotExportedFields(readItems())).toEqual(withoutNotExportedFields(before));
   });
 });

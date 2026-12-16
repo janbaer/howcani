@@ -1,11 +1,10 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, mock, test } from 'bun:test';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { beforeAll, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { Elysia } from 'elysia';
 import { StatusCodes } from 'http-status-codes';
 import { createToken } from '../auth';
-import { setupTestDatabase } from '../db/test-helpers';
+import { db } from '../db/database';
+import { clearTestDatabase, setupTestDatabase } from '../db/test-helpers';
+import { createSession } from '../services/session';
 import { settingsService } from '../services/settings.service';
 import { stubMethods } from '../test-stubs';
 
@@ -16,9 +15,6 @@ const mockSettingsService = {
   getSettings: mock(() => ({
     semanticSearchEnabled: false,
     duplicateThreshold: 80,
-    backupEnabled: false,
-    backupRetentionDays: 7,
-    backupTime: '20:00',
   })),
 };
 
@@ -80,113 +76,46 @@ describe('PATCH /settings', () => {
   });
 });
 
-describe('GET /settings/backups', () => {
-  let tmpDir: string;
-
+describe('GET /settings/export', () => {
   beforeEach(() => {
-    tmpDir = mkdtempSync(join(tmpdir(), 'howcani-backup-'));
-    process.env.BACKUP_DIR = tmpDir;
+    clearTestDatabase();
   });
 
-  afterEach(() => {
-    rmSync(tmpDir, { recursive: true });
-    delete process.env.BACKUP_DIR;
-  });
+  function createUser(id: string, username: string) {
+    const now = new Date().toISOString();
+    db.run(`INSERT INTO users (id, username, email, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`, [
+      id,
+      username,
+      `${username}@example.com`,
+      'hash',
+      now,
+      now,
+    ]);
+  }
 
   test('returns 401 for unauthenticated request', async () => {
-    const res = await app.handle(new Request('http://localhost/settings/backups'));
+    const res = await app.handle(new Request('http://localhost/settings/export'));
     expect(res.status).toBe(StatusCodes.UNAUTHORIZED);
   });
 
-  test('returns empty array when no backups exist', async () => {
+  test('returns only the items of the logged-in user in the backup format', async () => {
+    createUser(TEST_USER_ID, 'testuser');
+    createUser('other-user', 'otheruser');
+    const session = createSession(TEST_USER_ID, 'testuser');
+    const otherSession = createSession('other-user', 'otheruser');
+    expect(session.itemService.createItem({ question: 'Mine?', answer: 'Yes', tags: ['bun'] }).success).toBe(true);
+    expect(otherSession.itemService.createItem({ question: 'Theirs?' }).success).toBe(true);
+
     const res = await app.handle(
-      new Request('http://localhost/settings/backups', {
-        headers: { Authorization: `Bearer ${testToken}` },
-      }),
+      new Request('http://localhost/settings/export', { headers: { Authorization: `Bearer ${testToken}` } }),
     );
+
     expect(res.status).toBe(StatusCodes.OK);
+    expect(res.headers.get('Content-Disposition')).toBeNull();
     const body = await res.json();
-    expect(body).toEqual([]);
-  });
-
-  test('returns backup entries for the authenticated user', async () => {
-    writeFileSync(join(tmpDir, 'testuser-backup-2026-03-10.json'), '{"version":1}');
-
-    const res = await app.handle(
-      new Request('http://localhost/settings/backups', {
-        headers: { Authorization: `Bearer ${testToken}` },
-      }),
-    );
-    expect(res.status).toBe(StatusCodes.OK);
-    const body = await res.json();
-    expect(body).toHaveLength(1);
-    expect(body[0].filename).toBe('testuser-backup-2026-03-10.json');
-    expect(body[0].date).toBe('2026-03-10');
-    expect(typeof body[0].sizeBytes).toBe('number');
-  });
-});
-
-describe('GET /settings/backups/:filename', () => {
-  let tmpDir: string;
-
-  beforeEach(() => {
-    tmpDir = mkdtempSync(join(tmpdir(), 'howcani-backup-'));
-    process.env.BACKUP_DIR = tmpDir;
-  });
-
-  afterEach(() => {
-    rmSync(tmpDir, { recursive: true });
-    delete process.env.BACKUP_DIR;
-  });
-
-  test('returns 401 for unauthenticated request', async () => {
-    const res = await app.handle(new Request('http://localhost/settings/backups/testuser-backup-2026-03-10.json'));
-    expect(res.status).toBe(StatusCodes.UNAUTHORIZED);
-  });
-
-  test('returns 404 for a file belonging to another user', async () => {
-    writeFileSync(join(tmpDir, 'otheruser-backup-2026-03-10.json'), '{}');
-
-    const res = await app.handle(
-      new Request('http://localhost/settings/backups/otheruser-backup-2026-03-10.json', {
-        headers: { Authorization: `Bearer ${testToken}` },
-      }),
-    );
-    expect(res.status).toBe(StatusCodes.NOT_FOUND);
-  });
-
-  test('returns 404 for a file of a user whose name starts with this username and "-backup-"', async () => {
-    writeFileSync(join(tmpDir, 'testuser-backup-x-backup-2026-03-10.json'), '{}');
-
-    const res = await app.handle(
-      new Request('http://localhost/settings/backups/testuser-backup-x-backup-2026-03-10.json', {
-        headers: { Authorization: `Bearer ${testToken}` },
-      }),
-    );
-    expect(res.status).toBe(StatusCodes.NOT_FOUND);
-  });
-
-  test('returns 404 for a non-existent file', async () => {
-    const res = await app.handle(
-      new Request('http://localhost/settings/backups/testuser-backup-2099-01-01.json', {
-        headers: { Authorization: `Bearer ${testToken}` },
-      }),
-    );
-    expect(res.status).toBe(StatusCodes.NOT_FOUND);
-  });
-
-  test('streams file with correct headers for a valid request', async () => {
-    const content = '{"version":1,"username":"testuser"}';
-    writeFileSync(join(tmpDir, 'testuser-backup-2026-03-10.json'), content);
-
-    const res = await app.handle(
-      new Request('http://localhost/settings/backups/testuser-backup-2026-03-10.json', {
-        headers: { Authorization: `Bearer ${testToken}` },
-      }),
-    );
-    expect(res.status).toBe(StatusCodes.OK);
-    expect(res.headers.get('Content-Disposition')).toBe('attachment; filename="testuser-backup-2026-03-10.json"');
-    const body = await res.text();
-    expect(body).toBe(content);
+    expect(body).toMatchObject({ version: 1, username: 'testuser' });
+    expect(new Date(body.exportedAt).toISOString()).toBe(body.exportedAt);
+    expect(body.items).toHaveLength(1);
+    expect(body.items[0]).toMatchObject({ question: 'Mine?', answer: 'Yes', tags: ['bun'] });
   });
 });

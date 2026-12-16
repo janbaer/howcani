@@ -1,8 +1,7 @@
-import { basename, join } from 'node:path';
-import { Elysia, t } from 'elysia';
+import { Elysia } from 'elysia';
 import { StatusCodes } from 'http-status-codes';
 import { assertAuthenticated, authPlugin } from '../middleware';
-import { BackupRestoreError, getBackupDir, listBackupsForUser, restoreBackup } from '../services/backup.service';
+import { BackupRestoreError, buildExport, restoreBackup } from '../services/backup.service';
 import { settingsService } from '../services/settings.service';
 
 export const settingsRoutes = new Elysia({ prefix: '/settings' })
@@ -15,39 +14,13 @@ export const settingsRoutes = new Elysia({ prefix: '/settings' })
     },
     { auth: true },
   )
-  .get(
-    '/backups',
-    ({ user }) => {
-      assertAuthenticated(user);
-      return listBackupsForUser(user.username, getBackupDir());
-    },
-    { auth: true },
-  )
-  .get(
-    '/backups/:filename',
-    ({ user, params, set }) => {
-      assertAuthenticated(user);
-      const safe = basename(params.filename);
-      const prefix = `${user.username}-backup-`;
-      const isOwnBackup = safe.startsWith(prefix) && /^\d{4}-\d{2}-\d{2}\.json$/.test(safe.slice(prefix.length));
-      if (!isOwnBackup) {
-        set.status = StatusCodes.NOT_FOUND;
-        return { error: { code: 'NOT_FOUND', message: 'Backup not found' } };
-      }
-      const file = Bun.file(join(getBackupDir(), safe));
-      if (file.size === 0) {
-        set.status = StatusCodes.NOT_FOUND;
-        return { error: { code: 'NOT_FOUND', message: 'Backup not found' } };
-      }
-      return new Response(file, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Content-Disposition': `attachment; filename="${safe}"`,
-        },
-      });
-    },
-    { auth: true, params: t.Object({ filename: t.String() }) },
-  )
+  .get('/export', ({ user, session, set }) => {
+    if (!user || !session) {
+      set.status = StatusCodes.UNAUTHORIZED;
+      return { error: { code: 'UNAUTHORIZED', message: 'Authentication required' } };
+    }
+    return buildExport(user.username, session.itemService.getAllItems());
+  })
   .post(
     '/backups/restore',
     async ({ user, request, set }) => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { untrack } from 'svelte';
 import Button from '../components/common/Button.svelte';
 import ApiTokenSection from '../components/settings/ApiTokenSection.svelte';
 import BackupSection from '../components/settings/BackupSection.svelte';
@@ -7,9 +8,13 @@ import { settings } from '../lib/api';
 import { getAuthState } from '../lib/auth.svelte';
 import { navigate } from '../lib/router.svelte';
 import { ApiTokenStore } from '../stores/api-token.store.svelte';
+import { BackupStore } from '../stores/backup.store.svelte';
+import { DuplicatesStore } from '../stores/duplicates.store.svelte';
 
 const authState = getAuthState();
 const apiTokenStore = new ApiTokenStore();
+const backupStore = new BackupStore();
+const duplicatesStore = new DuplicatesStore();
 
 let savedThreshold = $state(80);
 let loading = $state(true);
@@ -28,6 +33,11 @@ $effect(() => {
     }
     loading = false;
   });
+});
+
+$effect(() => {
+  savedThreshold; // track threshold changes as the only reactive dependency
+  untrack(() => duplicatesStore.refetchIfOpen(authState.user?.username));
 });
 </script>
 
@@ -52,9 +62,23 @@ $effect(() => {
       {error}
     </div>
   {:else}
-    <BackupSection />
+    <BackupSection
+      exporting={backupStore.exporting}
+      exportError={backupStore.exportError}
+      restoring={backupStore.restoring}
+      restoreResult={backupStore.restoreResult}
+      restoreError={backupStore.restoreError}
+      onexport={() => authState.user && backupStore.exportItems(authState.user.username)}
+      onrestore={(file, clearBeforeRestore) => backupStore.restore(file, clearBeforeRestore)}
+    />
 
-    <DuplicatesSection username={authState.user?.username} {savedThreshold} />
+    <DuplicatesSection
+      username={authState.user?.username}
+      open={duplicatesStore.open}
+      loading={duplicatesStore.loading}
+      groups={duplicatesStore.groups}
+      ontoggle={() => duplicatesStore.toggle(authState.user?.username)}
+    />
 
     <ApiTokenSection
       token={apiTokenStore.token}

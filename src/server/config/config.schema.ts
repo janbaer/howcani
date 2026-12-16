@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-const BACKUP_TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const TOKEN_EXPIRATION_RE =
   /^\d+(\.\d+)? ?(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)$/i;
 
@@ -40,12 +39,6 @@ const embeddingSchema = z
     }
   });
 
-const backupSchema = z.object({
-  enabled: z.boolean().default(false),
-  time: z.string().regex(BACKUP_TIME_RE, 'backup.time must be HH:MM in 24h format').default('20:00'),
-  retentionDays: z.number().int().min(1).max(30).default(7),
-});
-
 const duplicateSchema = z.object({
   threshold: z.number().int().min(50).max(100).default(80),
 });
@@ -77,7 +70,6 @@ const authSchema = z
 
 export const configSchema = z.object({
   embedding: embeddingSchema.prefault({}),
-  backup: backupSchema.prefault({}),
   duplicate: duplicateSchema.prefault({}),
   auth: authSchema.prefault({}),
 });
