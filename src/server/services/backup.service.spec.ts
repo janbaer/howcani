@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { db } from '../db/database';
 import { clearTestDatabase, setupTestDatabase } from '../db/test-helpers';
 import type { Tag } from '../domain/tag';
+import { embeddingRepository } from '../repositories/embedding.repository';
 import { ItemRepository } from '../repositories/item.repository';
 import { TagRepository } from '../repositories/tag.repository';
 import { UserRepository } from '../repositories/user.repository';
@@ -97,6 +98,36 @@ describe('restoreBackup', () => {
 
     const result = itemRepo.findByUserId(userId);
     expect(result.items).toHaveLength(1);
+  });
+
+  test('re-import leaves one index entry per item and a consistent index', () => {
+    const backup = makeBackup([makeBackupItem({ id: 'item-a' }), makeBackupItem({ id: 'item-b', question: 'Other?' })]);
+
+    restoreBackup(userId, backup, false);
+    restoreBackup(userId, backup, false);
+
+    const count = (sql: string) => db.query<{ n: number }, []>(sql).get()?.n;
+    expect(count('SELECT count(*) AS n FROM items')).toBe(2);
+    expect(count('SELECT count(*) AS n FROM items_fts_docsize')).toBe(2);
+    expect(() => db.run(`INSERT INTO items_fts(items_fts, rank) VALUES('integrity-check', 1)`)).not.toThrow();
+  });
+
+  test('re-import queues every imported item for re-embedding even with an older updatedAt', () => {
+    const backup = makeBackup([
+      makeBackupItem({ id: 'item-a', updatedAt: '2026-01-01T00:00:00.000Z' }),
+      makeBackupItem({ id: 'item-b', updatedAt: '2026-01-01T00:00:00.000Z' }),
+    ]);
+    restoreBackup(userId, backup, false);
+    const vector = new Float32Array(1536).fill(0.3);
+    embeddingRepository.upsert('item-a', vector, 'test-model');
+    embeddingRepository.upsert('item-b', vector, 'test-model');
+    expect(embeddingRepository.findItemsWithoutEmbeddings(10)).toHaveLength(0);
+
+    restoreBackup(userId, backup, false);
+
+    expect(embeddingRepository.findItemsWithoutEmbeddings(10)).toHaveLength(2);
+    const vecRows = db.query<{ n: number }, []>('SELECT count(*) AS n FROM vec_items').get()?.n;
+    expect(vecRows).toBe(2);
   });
 
   test('clears existing data when clearBeforeRestore is true', () => {

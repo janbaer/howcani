@@ -253,6 +253,11 @@ const MIGRATIONS_TEMPLATE: Migration[] = [
     name: 'drop_app_settings',
     up: `DROP TABLE IF EXISTS app_settings;`,
   },
+  {
+    version: 15,
+    name: 'rebuild_items_fts',
+    up: `INSERT INTO items_fts(items_fts) VALUES('rebuild');`,
+  },
 ];
 
 function vecItemsDdl(): string {

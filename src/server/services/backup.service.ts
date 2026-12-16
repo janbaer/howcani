@@ -62,7 +62,7 @@ export function restoreBackup(userId: string, data: unknown, clearBeforeRestore:
   if (!authenticatedUser) {
     throw new BackupRestoreError(`Import aborted: user ${userId} does not exist`);
   }
-  // INSERT OR REPLACE on the original IDs would overwrite the backup owner's
+  // An upsert on the original IDs would overwrite the backup owner's
   // items when importing into a different account, silently reassigning
   // ownership. Fresh UUIDs make the cross-user restore a pure import; a
   // same-user restore keeps the original IDs so re-import stays idempotent.
@@ -83,10 +83,17 @@ export function restoreBackup(userId: string, data: unknown, clearBeforeRestore:
     for (const item of backup.items) {
       const itemId = idFor(item.id);
       db.run(
-        `INSERT OR REPLACE INTO items (id, user_id, question, answer, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO items (id, user_id, question, answer, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           user_id = excluded.user_id,
+           question = excluded.question,
+           answer = excluded.answer,
+           created_at = excluded.created_at,
+           updated_at = excluded.updated_at`,
         [itemId, userId, item.question, item.answer, item.createdAt, item.updatedAt],
       );
+      db.run(`DELETE FROM item_embeddings WHERE item_id = ?`, [itemId]);
 
       const tagIds: string[] = [];
       for (const tagName of item.tags) {

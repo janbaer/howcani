@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { db } from './database';
+import { runMigrations } from './migrations';
 import { setupTestDatabase } from './test-helpers';
 
 describe('migrations', () => {
@@ -50,5 +51,21 @@ describe('migrations', () => {
     expect(names).not.toContain('backup_enabled');
     expect(names).not.toContain('backup_retention_days');
     expect(names).not.toContain('backup_time');
+  });
+
+  test('migration 15 rebuilds a damaged items_fts index', () => {
+    db.run("INSERT INTO users (id, username, email, password_hash) VALUES ('u1', 'u', 'u@example.com', 'h')");
+    db.run("INSERT INTO items (id, user_id, question, answer) VALUES ('i1', 'u1', 'old question', 'old answer')");
+    db.run(
+      `INSERT OR REPLACE INTO items (id, user_id, question, answer) VALUES ('i1', 'u1', 'new question', 'new answer')`,
+    );
+    const integrity = () => db.run(`INSERT INTO items_fts(items_fts, rank) VALUES('integrity-check', 1)`);
+    expect(integrity).toThrow();
+
+    db.run('PRAGMA user_version = 14');
+    runMigrations();
+
+    expect(integrity).not.toThrow();
+    expect(db.query<{ n: number }, []>('SELECT count(*) AS n FROM items_fts_docsize').get()?.n).toBe(1);
   });
 });
