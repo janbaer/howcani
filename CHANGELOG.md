@@ -2,6 +2,11 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.156 - 2026-12-20
+---
+
+- Moved the image to Bun 1.5.0 to stay on the current release line; nothing in the application had to change. The built CSS no longer carries fallbacks for old browsers, so the UI now expects Chrome or Edge 111, Firefox 114 or Safari 16.4 at minimum.
+
 ## 3.0.155 - 2026-12-16
 ---
 
