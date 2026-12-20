@@ -33,6 +33,21 @@ Origin: combined-dev-css · Date: 2026-09-22
 
 Origin: initial · Date: 2026-11-12
 
+## Agent browser tests run headless against a throwaway server
+
+`.mcp.json` starts Chrome with `--headless=true --isolated=true`, so no window opens and every start has an empty profile without a login. The browser comes from `CHROME_DEVTOOLS_BROWSER_ARG` (e.g. `--executablePath=/path/to/chromium`), otherwise stable Chrome is used. Agents start their own server, create a user through `POST /api/auth/register` (`username`, `email`, `password`) and log in through the form:
+
+```bash
+NODE_ENV=production DATABASE_URL="$TMP_DIR/test.db" HOWCANI_CONFIG_PATH=config.example.yaml \
+  HOWCANI_JWT_SECRET="$(openssl rand -hex 32)" PORT=3999 bun run src/server/index.ts
+```
+
+`NODE_ENV=production` is required, without it the server writes to the dev database. The example config uses `auth.provider: local`; the OIDC login is not covered this way and is never tested against the real Pocket ID.
+
+Tests that need Jan (e.g. a passkey login) use Claude in Chrome instead. Jan has to start Chromium first, with the Claude extension installed and signed in to the same claude.ai account as Claude Code. A new tab on `localhost:3000` shares his login there, but works on the dev database.
+
+Origin: initial · Date: 2026-12-20
+
 ## Tailwind runs at build time and avoids `@apply` layers
 
 The CDN script was replaced by the v4 CLI because `@apply` cannot work with a runtime CDN. Build-time CSS only contains classes it can scan, so `@source` has to cover all `.svelte` and `.ts` files or dynamically built class strings get purged. `@layer components` with `@apply` is avoided: those classes silently ignore variants (`hover:card`). Variant logic for buttons lives in `Button.svelte`; the remaining shared classes (`card`, `input`, `dialog`, ...) are `@utility` blocks. `prettier-plugin-tailwindcss` is out, the project uses Biome.
