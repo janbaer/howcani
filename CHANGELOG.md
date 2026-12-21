@@ -2,6 +2,19 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.157 - 2026-12-21
+---
+
+- Took over the open Renovate updates:
+  - `@biomejs/biome` 2.6.11
+  - `@hono/node-server` 2.1.13
+  - `@modelcontextprotocol/sdk` 1.32.3
+  - `fallow` 3.59.0
+  - `hono` 4.13.27
+  - `marked` 18.4.2
+  - `svelte` 5.61.1
+  - `svelte-check` 4.8.1
+
 ## 3.0.156 - 2026-12-20
 ---
 
