@@ -42,7 +42,9 @@ async function importFromFile() {
       {exporting ? 'Exporting…' : 'Export items'}
     </Button>
     {#if exportError}
-      <div class="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 font-mono text-sm text-destructive">
+      <div
+        class="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 font-mono text-sm text-destructive"
+      >
         {exportError}
       </div>
     {/if}
@@ -55,8 +57,16 @@ async function importFromFile() {
     <p class="font-mono text-xs text-muted-foreground">
       Upload a file to restore your items. Existing items with matching IDs will be overwritten.
     </p>
-    <label class="cursor-pointer rounded-lg border border-border px-4 py-2 font-mono text-sm text-card-foreground hover:bg-muted transition-colors inline-block">
-      <input type="file" accept="application/json,.json" class="sr-only" bind:this={fileInput} onchange={onFileSelected} />
+    <label
+      class="cursor-pointer rounded-lg border border-border px-4 py-2 font-mono text-sm text-card-foreground hover:bg-muted transition-colors inline-block"
+    >
+      <input
+        type="file"
+        accept="application/json,.json"
+        class="sr-only"
+        bind:this={fileInput}
+        onchange={onFileSelected}
+      />
       {selectedFile ? selectedFile.name : 'Import from file'}
     </label>
     {#if selectedFile}
@@ -74,12 +84,16 @@ async function importFromFile() {
       </button>
     {/if}
     {#if restoreResult}
-      <div class="rounded-lg border border-green-500/50 bg-green-500/10 px-4 py-3 font-mono text-sm text-green-700 dark:text-green-400">
+      <div
+        class="rounded-lg border border-green-500/50 bg-green-500/10 px-4 py-3 font-mono text-sm text-green-700 dark:text-green-400"
+      >
         {restoreResult}
       </div>
     {/if}
     {#if restoreError}
-      <div class="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 font-mono text-sm text-destructive">
+      <div
+        class="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 font-mono text-sm text-destructive"
+      >
         {restoreError}
       </div>
     {/if}

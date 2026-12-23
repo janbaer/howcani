@@ -77,13 +77,21 @@ function handleCustomInput(e: Event) {
           type="button"
           onclick={() => selectColor(color)}
           class="group relative flex h-11 w-11 items-center justify-center rounded-md border-2 transition-all hover:scale-110
-            {value.toLowerCase() === color.toLowerCase() ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-primary/50'}"
+            {value.toLowerCase() === color.toLowerCase()
+            ? 'border-primary ring-2 ring-primary/20'
+            : 'border-border hover:border-primary/50'}"
           style="background-color: #{color}"
           aria-label="Select color {color}"
           title="#{color}"
         >
           {#if value.toLowerCase() === color.toLowerCase()}
-            <svg class="h-5 w-5 text-white drop-shadow-md" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+            <svg
+              class="h-5 w-5 text-white drop-shadow-md"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="3"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
           {/if}
@@ -94,9 +102,7 @@ function handleCustomInput(e: Event) {
 
   <!-- Custom hex input -->
   <div>
-    <label for="custom-color" class="form-label">
-      Custom Hex Color
-    </label>
+    <label for="custom-color" class="form-label"> Custom Hex Color </label>
     <div class="flex gap-2 items-start">
       <div class="flex-1">
         <div class="relative">
@@ -141,10 +147,10 @@ function handleCustomInput(e: Event) {
 </div>
 
 <style>
-  /* Ensure color swatches are touch-friendly (44x44px minimum) */
-  @media (max-width: 640px) {
-    .grid-cols-8 {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
+/* Ensure color swatches are touch-friendly (44x44px minimum) */
+@media (max-width: 640px) {
+  .grid-cols-8 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+}
 </style>

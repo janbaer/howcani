@@ -58,7 +58,9 @@ $effect(() => {
                 {item.question}
               </a>
               {#if item.relevance !== undefined}
-                <span class="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium border border-muted-foreground/40 text-muted-foreground">
+                <span
+                  class="shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium border border-muted-foreground/40 text-muted-foreground"
+                >
                   {item.relevance}%
                 </span>
               {/if}

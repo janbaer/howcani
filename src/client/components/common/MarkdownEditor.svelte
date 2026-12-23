@@ -3,7 +3,7 @@ import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
 import { Compartment, EditorState } from '@codemirror/state';
-import { placeholder as cmPlaceholder, EditorView, lineNumbers } from '@codemirror/view';
+import { EditorView, lineNumbers, placeholder as cmPlaceholder } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { onDestroy, onMount } from 'svelte';
 
@@ -89,39 +89,39 @@ $effect(() => {
 <div bind:this={containerElement}></div>
 
 <style>
-  :global(.cm-editor) {
-    height: 300px;
-    font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 0.875rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: 0.5rem;
-    background: hsl(var(--background));
-    color: hsl(var(--foreground));
-  }
+:global(.cm-editor) {
+  height: 300px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 0.875rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
 
-  :global(.cm-scroller),
-  :global(.cm-content) {
-    background: hsl(var(--background));
-  }
+:global(.cm-scroller),
+:global(.cm-content) {
+  background: hsl(var(--background));
+}
 
-  :global(.cm-gutters) {
-    background: hsl(var(--muted));
-    border-right: 1px solid hsl(var(--border));
-  }
+:global(.cm-gutters) {
+  background: hsl(var(--muted));
+  border-right: 1px solid hsl(var(--border));
+}
 
-  :global(.cm-lineNumbers .cm-gutterElement) {
-    color: hsl(var(--muted-foreground));
-  }
+:global(.cm-lineNumbers .cm-gutterElement) {
+  color: hsl(var(--muted-foreground));
+}
 
-  :global(.cm-cursor) {
-    border-left-color: hsl(var(--foreground));
-  }
+:global(.cm-cursor) {
+  border-left-color: hsl(var(--foreground));
+}
 
-  :global(.cm-selectionBackground) {
-    background: hsl(var(--accent) / 0.3) !important;
-  }
+:global(.cm-selectionBackground) {
+  background: hsl(var(--accent) / 0.3) !important;
+}
 
-  :global(.cm-focused .cm-selectionBackground) {
-    background: hsl(var(--accent) / 0.5) !important;
-  }
+:global(.cm-focused .cm-selectionBackground) {
+  background: hsl(var(--accent) / 0.5) !important;
+}
 </style>

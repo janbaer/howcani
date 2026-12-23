@@ -16,8 +16,8 @@ import {
   tagRoutes,
   userRoutes,
 } from './routes';
-import { embeddingService } from './services/embedding.service';
 import { verifyEmbeddingShape } from './services/embedding-startup';
+import { embeddingService } from './services/embedding.service';
 import { assertOidcConfigured } from './services/oidc.service';
 import { schedulerService } from './services/scheduler.service';
 

@@ -5,9 +5,15 @@
 
 ## Git hooks via simple-git-hooks
 
-Lint runs on pre-commit (under a second); pre-push and the CI `check` job both run `bun run check:all` (pins, build, both type checks, lint, the fallow dead-code check, tests), so a new check is added in that one script and takes effect in both. The hook is the fast local feedback, CI is the gate. `simple-git-hooks` was chosen over husky (needs a `.husky` directory); it registers itself through `postinstall`. The trigger was broken import paths that only showed up in the browser. `--no-verify` is accepted because CI catches what it skips.
+Lint runs on pre-commit (under a second); pre-push and the CI `check` job both run `bun run check:all` (pins, build, both type checks, lint, the Svelte lint guard, the fallow dead-code check, tests), so a new check is added in that one script and takes effect in both. The hook is the fast local feedback, CI is the gate. `simple-git-hooks` was chosen over husky (needs a `.husky` directory); it registers itself through `postinstall`. The trigger was broken import paths that only showed up in the browser. `--no-verify` is accepted because CI catches what it skips.
 
 Origin: add-git-hooks · Date: 2026-03-09
+
+## `bun fmt` and `bun lint` replace Biome
+
+Bun formats and lints on its own since 1.5, so Biome was one external tool too many. Rules live in `.oxlintrc.json`, format options in `[fmt]` of `bunfig.toml`; both tools follow the running Bun, so a Bun bump can change their findings. Linting `.svelte` relies on undocumented Bun behaviour: it only works with an `.oxlintrc.json`, without one the components are skipped silently. `check:svelte-lint` therefore lints the folder `scripts/fixtures/` and fails unless `eqeqeq` is reported for the faulty component in it. Both lint scripts pass `--no-script`; `lint:fix` needs it, otherwise `bun lint --fix` runs the `lint` script instead of the linter.
+
+Origin: #239 · Date: 2026-12-23
 
 ## Two type checkers, TypeScript 6 only
 
@@ -50,6 +56,6 @@ Origin: initial · Date: 2026-12-20
 
 ## Tailwind runs at build time and avoids `@apply` layers
 
-The CDN script was replaced by the v4 CLI because `@apply` cannot work with a runtime CDN. Build-time CSS only contains classes it can scan, so `@source` has to cover all `.svelte` and `.ts` files or dynamically built class strings get purged. `@layer components` with `@apply` is avoided: those classes silently ignore variants (`hover:card`). Variant logic for buttons lives in `Button.svelte`; the remaining shared classes (`card`, `input`, `dialog`, ...) are `@utility` blocks. `prettier-plugin-tailwindcss` is out, the project uses Biome.
+The CDN script was replaced by the v4 CLI because `@apply` cannot work with a runtime CDN. Build-time CSS only contains classes it can scan, so `@source` has to cover all `.svelte` and `.ts` files or dynamically built class strings get purged. `@layer components` with `@apply` is avoided: those classes silently ignore variants (`hover:card`). Variant logic for buttons lives in `Button.svelte`; the remaining shared classes (`card`, `input`, `dialog`, ...) are `@utility` blocks. `prettier-plugin-tailwindcss` is out, the project formats with `bun fmt`.
 
 Origin: #39, #81 · Date: 2026-02-25, 2026-03-14

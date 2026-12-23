@@ -5,7 +5,7 @@ Issues closed without (further) implementation, and why. Check here before openi
 | # | Title | Closed | Reason |
 | --- | --- | --- | --- |
 | 110 | Real DB snapshot instead of JSON | 2026-12-09 | `howcani.db` is backed up by Portabase (`ansible-homelab`, `services/portabase`), and backup and restore were tested when Portabase was introduced. The JSON backup was only a stopgap and will be removed in a follow-up; the JSON export stays. |
-| 167 | Evaluate `bun fmt` instead of Biome | 2026-12-09 | Small gain, Biome stays as linter anyway. |
+| 167 | Evaluate `bun fmt` instead of Biome | 2026-12-09 | Small gain, Biome stays as linter anyway. Superseded by #239, which replaced Biome as a whole. |
 | 116 | Sliding session | 2026-12-09 | Prod uses OIDC with 30-day tokens; a new login is one SSO click. |
 | 114 | API tokens without revocation | 2026-12-09 | Risk accepted for a single-user app; a leaked token is handled by rotating `HOWCANI_JWT_SECRET`. |
 | 109 | Duplicate API wrapper in the client | 2026-12-09 | The backup calls use `send()` now; the rest is cosmetic. |

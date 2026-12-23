@@ -13,11 +13,11 @@ bun run build        # Production build → dist/ (bundles server + client)
 bun test --isolate   # Run all tests (as pre-push and the Docker build do)
 bun test --watch     # Watch mode
 bun test path/to/file.spec.ts  # Run a single test file
-bun run lint         # Check with Biome (must pass before committing)
-bun run lint:fix     # Auto-fix Biome issues
+bun run lint         # Check with bun fmt and bun lint (must pass before committing)
+bun run lint:fix     # Auto-fix lint and formatting issues
 ```
 
-Tests use in-memory SQLite — no setup needed. Git hooks (via `simple-git-hooks`) enforce quality automatically: `pre-commit` runs lint, `pre-push` runs `bun run check:all` (pins, build, type checks, lint, the dead-code check and tests), the same as the CI `check` job. No manual invocation needed before committing or pushing.
+Tests use in-memory SQLite — no setup needed. Git hooks (via `simple-git-hooks`) enforce quality automatically: `pre-commit` runs lint, `pre-push` runs `bun run check:all` (pins, build, type checks, lint, the Svelte lint guard, the dead-code check and tests), the same as the CI `check` job. No manual invocation needed before committing or pushing.
 
 Tests must run with `--isolate`.
 
@@ -86,10 +86,10 @@ Svelte 5 SPA with rune-based state. Layer rules mirror the backend (see `docs/pr
 
 The client-side router uses the History API (`pushState`). SPA routes must also be declared in the `routes` map in `src/server/index.ts` or Bun won't serve the HTML shell for direct navigation.
 
-**Svelte/Biome quirks:**
-- `$state()` requires `let` — Biome's `useConst` rule is disabled for `src/client/**/*.svelte`
-- Biome can't see variables used in templates, so `noUnusedVariables` and `noUnusedImports` are also disabled for Svelte files
-- Biome line width is **120 chars** (non-default)
+**`bun fmt` / `bun lint` quirks:**
+- `bun lint` checks only the script block of a `.svelte` file, never the markup
+- `prefer-const`, `no-unused-vars` and `typescript/consistent-type-imports` are never reported in `.svelte` files, although they are on; in `.svelte.ts` files they are
+- Line width is **120 chars** (non-default), set in `bunfig.toml`; lint rules live in `.oxlintrc.json`
 
 ## Requirements & Design
 

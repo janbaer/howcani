@@ -1,0 +1,41 @@
+{
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "array-callback-return": "error",
+    "eqeqeq": "error",
+    "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-fallthrough": "error",
+    "no-lone-blocks": "error",
+    "no-prototype-builtins": "error",
+    "no-redeclare": "error",
+    "no-script-url": "error",
+    "no-self-compare": "error",
+    "no-template-curly-in-string": "error",
+    "no-unneeded-ternary": "error",
+    "no-useless-constructor": "error",
+    "no-var": "error",
+    "oxc/no-accumulating-spread": "error",
+    "prefer-arrow-callback": "error",
+    "prefer-const": "error",
+    "prefer-exponentiation-operator": "error",
+    "prefer-rest-params": "error",
+    "prefer-template": "error",
+    "radix": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-empty-interface": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-extraneous-class": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "unicorn/no-document-cookie": "error",
+    "unicorn/no-new-array": "off",
+    "unicorn/prefer-array-flat-map": "error",
+    "unicorn/prefer-date-now": "error",
+    "unicorn/prefer-module": "error",
+    "unicorn/prefer-node-protocol": "error"
+  }
+}

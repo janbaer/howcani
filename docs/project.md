@@ -21,9 +21,9 @@ HowCanI is a personal knowledge base application for storing, organizing, and re
 - No unnecessary comments (code should be self-explanatory)
 - Respect `.editorconfig` settings
 - Use `http-status-codes` library for HTTP status codes (never hardcoded numbers)
-- Imports and exports must be alphabetically sorted (enforced by Biome)
+- Imports must be alphabetically sorted (enforced by `bun fmt`)
 - Use `node:` protocol for Node.js built-in modules (e.g., `node:fs`, `node:path`)
-- Prefer explicit null checks over non-null assertions (`!`); Biome does not enforce this (`noNonNullAssertion` is off)
+- Prefer explicit null checks over non-null assertions (`!`) (not enforced by `bun lint`)
 - Following modern Svelte 5 development best practices. Running always the command /svelte5-best-practises at least once per session to have the best knowledge.
 
 ### Architecture Patterns

@@ -50,7 +50,9 @@ let days = $state(90);
       </div>
     {/if}
     {#if error}
-      <div class="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 font-mono text-sm text-destructive">
+      <div
+        class="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 font-mono text-sm text-destructive"
+      >
         {error}
       </div>
     {/if}

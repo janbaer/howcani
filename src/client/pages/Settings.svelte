@@ -36,17 +36,14 @@ $effect(() => {
 });
 
 $effect(() => {
-  savedThreshold; // track threshold changes as the only reactive dependency
+  void savedThreshold; // track threshold changes as the only reactive dependency
   untrack(() => duplicatesStore.refetchIfOpen(authState.user?.username));
 });
 </script>
 
 <div class="mx-auto max-w-2xl py-8 px-4">
   <div class="mb-6">
-    <Button
-      variant="back"
-      onclick={() => history.back()}
-    >
+    <Button variant="back" onclick={() => history.back()}>
       <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
       </svg>

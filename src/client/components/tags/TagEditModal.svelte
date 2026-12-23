@@ -92,28 +92,20 @@ function handleKeydown(e: KeyboardEvent) {
 }
 </script>
 
-<dialog
-  bind:this={dialogElement}
-  class="dialog max-w-md w-full"
-  onclose={handleCancel}
->
+<dialog bind:this={dialogElement} class="dialog max-w-md w-full" onclose={handleCancel}>
   {#if tag}
     <div class="p-6">
       <!-- Header -->
       <div class="mb-6">
         <h2 class="dialog-title">Edit Tag</h2>
-        <p class="dialog-subtitle">
-          Update the tag name and color
-        </p>
+        <p class="dialog-subtitle">Update the tag name and color</p>
       </div>
 
       <!-- Form -->
       <div class="space-y-5">
         <!-- Tag Name Input -->
         <div>
-          <label for="tag-name" class="form-label">
-            Tag Name *
-          </label>
+          <label for="tag-name" class="form-label"> Tag Name * </label>
           <input
             bind:this={nameInput}
             id="tag-name"
@@ -142,24 +134,16 @@ function handleKeydown(e: KeyboardEvent) {
 
       <!-- Actions -->
       <div class="modal-actions">
-        <Button
-          type="button"
-          variant="cancel"
-          onclick={handleCancel}
-          disabled={loading}
-        >
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          variant="submit"
-          onclick={handleSave}
-          disabled={loading}
-        >
+        <Button type="button" variant="cancel" onclick={handleCancel} disabled={loading}>Cancel</Button>
+        <Button type="button" variant="submit" onclick={handleSave} disabled={loading}>
           {#if loading}
             <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
             </svg>
           {/if}
           Save

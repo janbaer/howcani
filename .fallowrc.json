@@ -6,9 +6,10 @@
     "scripts/bump-version.ts",
     "scripts/check-bun-pins.ts",
     "scripts/check-deploy.ts",
+    "scripts/check-svelte-lint.ts",
     "public/sw.js",
     "src/styles/app.css"
   ],
-  "ignorePatterns": ["public/index.html"],
+  "ignorePatterns": ["public/index.html", "scripts/fixtures/**"],
   "ignoreDependencies": ["bun-plugin-svelte", "svelte"]
 }

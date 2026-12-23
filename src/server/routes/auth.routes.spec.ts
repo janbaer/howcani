@@ -111,13 +111,11 @@ stubMethods(authService, mockAuthService);
 
 const OIDC_CHECKS = { codeVerifier: 'verifier', state: 'state123', nonce: 'nonce123' };
 const mockOidcService = {
-  startLogin: mock(
-    async (): Promise<Result<{ url: string; checks: typeof OIDC_CHECKS }>> =>
-      createSuccessResult({ url: 'https://id.example.test/authorize?x=1', checks: OIDC_CHECKS }),
+  startLogin: mock(async (): Promise<Result<{ url: string; checks: typeof OIDC_CHECKS }>> =>
+    createSuccessResult({ url: 'https://id.example.test/authorize?x=1', checks: OIDC_CHECKS }),
   ),
-  finishLogin: mock(
-    async (_url: URL, _checks: typeof OIDC_CHECKS): Promise<Result<AuthResult>> =>
-      createSuccessResult({ user: {} as AuthResult['user'], token: 'howcani-jwt' }),
+  finishLogin: mock(async (_url: URL, _checks: typeof OIDC_CHECKS): Promise<Result<AuthResult>> =>
+    createSuccessResult({ user: {} as AuthResult['user'], token: 'howcani-jwt' }),
   ),
 };
 stubMethods(oidcService, mockOidcService);

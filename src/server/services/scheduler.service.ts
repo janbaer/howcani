@@ -1,6 +1,6 @@
 import { getConfig } from '../config/config.service';
-import { embeddingService } from './embedding.service';
 import { backfillEmbeddings } from './embedding-backfill';
+import { embeddingService } from './embedding.service';
 
 export interface CronHandle {
   stop(): void;

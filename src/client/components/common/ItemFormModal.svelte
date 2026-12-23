@@ -152,21 +152,16 @@ function removeTag(tagName: string) {
 }
 </script>
 
-<dialog
-  bind:this={dialogElement}
-  class="dialog max-w-4xl w-full"
-  onclose={handleCancel}
-  onkeydown={handleKeydown}
->
+<dialog bind:this={dialogElement} class="dialog max-w-4xl w-full" onclose={handleCancel} onkeydown={handleKeydown}>
   {#if item !== undefined}
     <div class="p-6">
       <!-- Header -->
       <div class="mb-6">
         <h2 class="dialog-title">
-          {item ? "Edit Question" : "Create Question"}
+          {item ? 'Edit Question' : 'Create Question'}
         </h2>
         <p class="dialog-subtitle">
-          {item ? "Update the question details" : "Add a new question to your knowledge base"}
+          {item ? 'Update the question details' : 'Add a new question to your knowledge base'}
         </p>
       </div>
 
@@ -174,9 +169,7 @@ function removeTag(tagName: string) {
       <div class="space-y-5">
         <!-- Question Input -->
         <div>
-          <label for="question" class="form-label">
-            Question *
-          </label>
+          <label for="question" class="form-label"> Question * </label>
           <input
             bind:this={questionInput}
             id="question"
@@ -193,12 +186,10 @@ function removeTag(tagName: string) {
 
         <!-- Answer Editor -->
         <div>
-          <label class="form-label">
-            Answer (Markdown)
-          </label>
+          <label class="form-label"> Answer (Markdown) </label>
           <MarkdownEditor
             value={answer}
-            onChange={(val) => answer = val}
+            onChange={(val) => (answer = val)}
             disabled={loading}
             placeholder="Enter your answer in Markdown format..."
           />
@@ -206,9 +197,7 @@ function removeTag(tagName: string) {
 
         <!-- Tag Input -->
         <div>
-          <label for="tag-input" class="form-label">
-            Tags
-          </label>
+          <label for="tag-input" class="form-label"> Tags </label>
 
           <!-- Selected tags as chips -->
           {#if selectedTags.length > 0}
@@ -240,7 +229,7 @@ function removeTag(tagName: string) {
               bind:value={tagInput}
               oninput={handleTagInputChange}
               onkeydown={handleTagInputKeydown}
-              onfocus={() => showTagDropdown = tagInput.length > 0}
+              onfocus={() => (showTagDropdown = tagInput.length > 0)}
               disabled={loading}
               class="input font-mono disabled:opacity-50 disabled:cursor-not-allowed"
               placeholder="Type to add tags..."
@@ -248,14 +237,12 @@ function removeTag(tagName: string) {
 
             <!-- Dropdown -->
             {#if showTagDropdown}
-              <div class="absolute top-full left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-card shadow-lg z-10">
+              <div
+                class="absolute top-full left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-card shadow-lg z-10"
+              >
                 {#if filteredTags.length > 0}
                   {#each filteredTags as tag}
-                    <button
-                      type="button"
-                      onclick={() => selectTag(tag.name)}
-                      class="dropdown-item"
-                    >
+                    <button type="button" onclick={() => selectTag(tag.name)} class="dropdown-item">
                       {tag.name}
                       <span class="text-muted-foreground text-xs ml-2">({tag.item_count})</span>
                     </button>
@@ -271,9 +258,7 @@ function removeTag(tagName: string) {
                   </button>
                 {/if}
                 {#if filteredTags.length === 0 && !shouldShowCreate}
-                  <div class="px-3 py-2 font-mono text-xs text-muted-foreground">
-                    No tags found
-                  </div>
+                  <div class="px-3 py-2 font-mono text-xs text-muted-foreground">No tags found</div>
                 {/if}
               </div>
             {/if}
@@ -290,24 +275,16 @@ function removeTag(tagName: string) {
 
       <!-- Actions -->
       <div class="modal-actions">
-        <Button
-          type="button"
-          variant="cancel"
-          onclick={handleCancel}
-          disabled={loading}
-        >
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          variant="submit"
-          onclick={handleSave}
-          disabled={loading}
-        >
+        <Button type="button" variant="cancel" onclick={handleCancel} disabled={loading}>Cancel</Button>
+        <Button type="button" variant="submit" onclick={handleSave} disabled={loading}>
           {#if loading}
             <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
             </svg>
           {/if}
           Save

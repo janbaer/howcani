@@ -30,14 +30,18 @@ function isLightColor(hex: string): boolean {
     type="button"
     {onclick}
     class="inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs font-medium transition-opacity hover:opacity-80"
-    style="background-color: rgb({hexToRgb(color)} / 0.15); color: rgb({hexToRgb(color)}); border: 1px solid rgb({hexToRgb(color)} / 0.25);"
+    style="background-color: rgb({hexToRgb(color)} / 0.15); color: rgb({hexToRgb(
+      color,
+    )}); border: 1px solid rgb({hexToRgb(color)} / 0.25);"
   >
     {name}
   </button>
 {:else}
   <span
     class="inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs font-medium"
-    style="background-color: rgb({hexToRgb(color)} / 0.15); color: rgb({hexToRgb(color)}); border: 1px solid rgb({hexToRgb(color)} / 0.25);"
+    style="background-color: rgb({hexToRgb(color)} / 0.15); color: rgb({hexToRgb(
+      color,
+    )}); border: 1px solid rgb({hexToRgb(color)} / 0.25);"
   >
     {name}
   </span>

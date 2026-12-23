@@ -13,11 +13,12 @@
     "test": "bun test --isolate",
     "test:watch": "bun test --watch",
     "check:svelte": "svelte-check --tsconfig ./tsconfig.json",
-    "lint": "biome check ./src/",
-    "lint:fix": "biome check --fix ./src/",
+    "lint": "bun fmt --check src && bun lint --no-script src",
+    "lint:fix": "bun lint --no-script --fix src; bun fmt src && bun lint --no-script src",
     "lint:dead": "fallow dead-code",
-    "check:all": "bun run check:bun-pins && bun run build && bun check && bun run check:svelte && bun run lint && bun run lint:dead && bun test --isolate",
+    "check:all": "bun run check:bun-pins && bun run build && bun check && bun run check:svelte && bun run lint && bun run check:svelte-lint && bun run lint:dead && bun test --isolate",
     "check:bun-pins": "bun run scripts/check-bun-pins.ts",
+    "check:svelte-lint": "bun run scripts/check-svelte-lint.ts",
     "check:deploy": "bun run scripts/check-deploy.ts",
     "db:migrate": "bun run src/server/db/migrate.ts",
     "mcp-inspect": "bunx @modelcontextprotocol/inspector",
@@ -28,7 +29,6 @@
     "pre-push": "bun run check:all"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
     "@tailwindcss/cli": "4.3.5",
     "@types/bun": "1.5.0",
     "bun-plugin-svelte": "0.0.6",

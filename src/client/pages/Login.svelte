@@ -34,55 +34,42 @@ async function handleSubmit(e: Event) {
     {/if}
 
     {#if authState.provider === 'oidc'}
-      <Button size="lg" class="w-full" onclick={startSsoLogin}>
-        Sign in with SSO
-      </Button>
+      <Button size="lg" class="w-full" onclick={startSsoLogin}>Sign in with SSO</Button>
     {:else}
-    <form onsubmit={handleSubmit} class="space-y-4">
-    <div>
-      <label for="username" class="auth-label">
-        Username
-      </label>
-      <input
-        type="text"
-        id="username"
-        bind:value={username}
-        class="input"
-        placeholder="Enter your username"
-        required
-      />
-    </div>
+      <form onsubmit={handleSubmit} class="space-y-4">
+        <div>
+          <label for="username" class="auth-label"> Username </label>
+          <input
+            type="text"
+            id="username"
+            bind:value={username}
+            class="input"
+            placeholder="Enter your username"
+            required
+          />
+        </div>
 
-    <div>
-      <label for="password" class="auth-label">
-        Password
-      </label>
-      <input
-        type="password"
-        id="password"
-        bind:value={password}
-        class="input"
-        placeholder="Enter your password"
-        required
-      />
-    </div>
+        <div>
+          <label for="password" class="auth-label"> Password </label>
+          <input
+            type="password"
+            id="password"
+            bind:value={password}
+            class="input"
+            placeholder="Enter your password"
+            required
+          />
+        </div>
 
-    <Button
-      type="submit"
-      disabled={isSubmitting || !username || !password}
-      size="lg"
-      class="w-full"
-    >
-      {isSubmitting ? "Logging in..." : "Login"}
-    </Button>
-  </form>
+        <Button type="submit" disabled={isSubmitting || !username || !password} size="lg" class="w-full">
+          {isSubmitting ? 'Logging in...' : 'Login'}
+        </Button>
+      </form>
 
-    <div class="auth-footer">
-      Don't have an account?
-      <a href="/register" use:link onclick={() => clearError()} class="auth-link ml-1">
-        Create one
-      </a>
-    </div>
+      <div class="auth-footer">
+        Don't have an account?
+        <a href="/register" use:link onclick={() => clearError()} class="auth-link ml-1"> Create one </a>
+      </div>
     {/if}
   </div>
 </div>

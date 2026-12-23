@@ -56,80 +56,63 @@ async function handleSubmit(e: Event) {
     {/if}
 
     <form onsubmit={handleSubmit} class="space-y-4">
-    <div>
-      <label for="reg-username" class="auth-label">
-        Username
-      </label>
-      <input
-        type="text"
-        id="reg-username"
-        bind:value={username}
-        class="input"
-        placeholder="Choose a username"
-        required
-        minlength="3"
-        maxlength="30"
-      />
-    </div>
+      <div>
+        <label for="reg-username" class="auth-label"> Username </label>
+        <input
+          type="text"
+          id="reg-username"
+          bind:value={username}
+          class="input"
+          placeholder="Choose a username"
+          required
+          minlength="3"
+          maxlength="30"
+        />
+      </div>
 
-    <div>
-      <label for="reg-email" class="auth-label">
-        Email
-      </label>
-      <input
-        type="email"
-        id="reg-email"
-        bind:value={email}
-        class="input"
-        placeholder="your@email.com"
-        required
-      />
-    </div>
+      <div>
+        <label for="reg-email" class="auth-label"> Email </label>
+        <input type="email" id="reg-email" bind:value={email} class="input" placeholder="your@email.com" required />
+      </div>
 
-    <div>
-      <label for="reg-password" class="auth-label">
-        Password
-      </label>
-      <input
-        type="password"
-        id="reg-password"
-        bind:value={password}
-        class="input"
-        placeholder="At least 8 characters"
-        required
-        minlength="8"
-      />
-    </div>
+      <div>
+        <label for="reg-password" class="auth-label"> Password </label>
+        <input
+          type="password"
+          id="reg-password"
+          bind:value={password}
+          class="input"
+          placeholder="At least 8 characters"
+          required
+          minlength="8"
+        />
+      </div>
 
-    <div>
-      <label for="reg-confirm" class="auth-label">
-        Confirm Password
-      </label>
-      <input
-        type="password"
-        id="reg-confirm"
-        bind:value={confirmPassword}
-        class="input"
-        placeholder="Repeat your password"
-        required
-      />
-    </div>
+      <div>
+        <label for="reg-confirm" class="auth-label"> Confirm Password </label>
+        <input
+          type="password"
+          id="reg-confirm"
+          bind:value={confirmPassword}
+          class="input"
+          placeholder="Repeat your password"
+          required
+        />
+      </div>
 
-    <Button
-      type="submit"
-      disabled={isSubmitting || !username || !email || !password || !confirmPassword}
-      size="lg"
-      class="w-full"
-    >
-      {isSubmitting ? "Creating account..." : "Create Account"}
-    </Button>
-  </form>
+      <Button
+        type="submit"
+        disabled={isSubmitting || !username || !email || !password || !confirmPassword}
+        size="lg"
+        class="w-full"
+      >
+        {isSubmitting ? 'Creating account...' : 'Create Account'}
+      </Button>
+    </form>
 
     <div class="auth-footer">
       Already have an account?
-      <a href="/login" use:link onclick={() => clearError()} class="auth-link ml-1">
-        Login
-      </a>
+      <a href="/login" use:link onclick={() => clearError()} class="auth-link ml-1"> Login </a>
     </div>
   </div>
 </div>

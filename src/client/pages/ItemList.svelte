@@ -140,7 +140,6 @@ $effect(() => {
 
   <!-- Two-column body: sidebar + right column each scroll independently -->
   <div class="flex flex-1 overflow-hidden">
-
     <!-- Desktop tag sidebar: independent scroll container -->
     {#if store.tagError}
       <div class="hidden lg:block w-52 shrink-0 border-r border-border py-4 px-2">
@@ -148,13 +147,18 @@ $effect(() => {
       </div>
     {:else if store.tags.length > 0}
       <div class="hidden lg:block w-52 shrink-0 overflow-x-hidden overflow-y-auto border-r border-border py-4">
-        <TagSidebar tags={store.tags} selectedTags={store.selectedTags} onToggleTag={toggleTag} onTagsChanged={handleTagsChanged} {isOwner} />
+        <TagSidebar
+          tags={store.tags}
+          selectedTags={store.selectedTags}
+          onToggleTag={toggleTag}
+          onTagsChanged={handleTagsChanged}
+          {isOwner}
+        />
       </div>
     {/if}
 
     <!-- Right column: active filter strip + scrollable items -->
     <div class="flex flex-1 flex-col overflow-hidden min-w-0">
-
       <!-- Desktop active filter strip: fixed in layout, not in scroll flow -->
       {#if store.selectedTags.length > 0}
         <div class="hidden lg:flex items-center flex-shrink-0 bg-background border-b border-border px-4 py-2">
@@ -164,7 +168,6 @@ $effect(() => {
 
       <!-- Scrollable items area -->
       <div class="flex-1 overflow-y-auto px-4 py-4">
-
         <!-- Loading skeleton -->
         {#if store.loading && store.items.length === 0}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -180,7 +183,7 @@ $effect(() => {
             {/each}
           </div>
 
-        <!-- Error state -->
+          <!-- Error state -->
         {:else if store.error}
           <div class="py-16 text-center">
             <p class="font-mono text-sm text-red-500 mb-2">{store.error}</p>
@@ -192,11 +195,11 @@ $effect(() => {
             </button>
           </div>
 
-        <!-- Empty state -->
+          <!-- Empty state -->
         {:else if !store.loading && store.items.length === 0}
           <div class="py-16 text-center">
             <p class="font-mono text-lg text-muted-foreground mb-2">
-              {searchQuery || store.selectedTags.length > 0 ? "No matching questions" : "No questions yet"}
+              {searchQuery || store.selectedTags.length > 0 ? 'No matching questions' : 'No questions yet'}
             </p>
             <p class="text-sm text-muted-foreground mb-6">
               {#if searchQuery || store.selectedTags.length > 0}
@@ -208,16 +211,11 @@ $effect(() => {
               {/if}
             </p>
             {#if isOwner && !searchQuery && store.selectedTags.length === 0}
-              <Button
-                onclick={openCreateModal}
-                size="lg"
-              >
-                Add your first question
-              </Button>
+              <Button onclick={openCreateModal} size="lg">Add your first question</Button>
             {/if}
           </div>
 
-        <!-- Item card grid -->
+          <!-- Item card grid -->
         {:else}
           <div class="items-masonry">
             {#each store.items as item, i (item.id)}
@@ -236,17 +234,16 @@ $effect(() => {
 
           <!-- Infinite scroll sentinel element -->
           {#if store.hasMore}
-            <div
-              bind:this={sentinelElement}
-              class="py-8 text-center"
-              role="status"
-              aria-live="polite"
-            >
+            <div bind:this={sentinelElement} class="py-8 text-center" role="status" aria-live="polite">
               {#if store.loading}
                 <div class="flex items-center justify-center gap-2">
                   <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
                   </svg>
                   <span class="font-mono text-sm text-muted-foreground">Loading more items...</span>
                 </div>
@@ -254,7 +251,6 @@ $effect(() => {
             </div>
           {/if}
         {/if}
-
       </div>
     </div>
   </div>
@@ -282,51 +278,47 @@ $effect(() => {
   existingTags={store.tags}
 />
 
-<ItemDeleteConfirmModal
-  item={store.deletingItem}
-  onDelete={handleDelete}
-  onClose={() => store.closeModals()}
-/>
+<ItemDeleteConfirmModal item={store.deletingItem} onDelete={handleDelete} onClose={() => store.closeModals()} />
 
 <style>
+.items-masonry {
+  --card-min-width: 26rem;
+
+  /* CSS columns: true masonry fill — no fixed row heights, no gaps below short cards */
+  columns: var(--card-min-width);
+  column-gap: 1rem;
+}
+
+/* Each card wrapper must not break across a column boundary */
+.items-masonry > div {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+/* Native masonry: Chromium 144+ via chrome://flags (CSSWG standard proposal) */
+@supports (display: grid-lanes) {
   .items-masonry {
-    --card-min-width: 26rem;
-
-    /* CSS columns: true masonry fill — no fixed row heights, no gaps below short cards */
-    columns: var(--card-min-width);
-    column-gap: 1rem;
+    display: grid-lanes;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min-width), 100%), 1fr));
+    gap: 1rem;
   }
-
-  /* Each card wrapper must not break across a column boundary */
   .items-masonry > div {
-    break-inside: avoid;
-    margin-bottom: 1rem;
+    break-inside: unset;
+    margin-bottom: 0;
   }
+}
 
-  /* Native masonry: Chromium 144+ via chrome://flags (CSSWG standard proposal) */
-  @supports (display: grid-lanes) {
-    .items-masonry {
-      display: grid-lanes;
-      grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min-width), 100%), 1fr));
-      gap: 1rem;
-    }
-    .items-masonry > div {
-      break-inside: unset;
-      margin-bottom: 0;
-    }
+/* Native masonry: Firefox Nightly */
+@supports (grid-template-rows: masonry) {
+  .items-masonry {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min-width), 100%), 1fr));
+    grid-template-rows: masonry;
+    gap: 1rem;
   }
-
-  /* Native masonry: Firefox Nightly */
-  @supports (grid-template-rows: masonry) {
-    .items-masonry {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min-width), 100%), 1fr));
-      grid-template-rows: masonry;
-      gap: 1rem;
-    }
-    .items-masonry > div {
-      break-inside: unset;
-      margin-bottom: 0;
-    }
+  .items-masonry > div {
+    break-inside: unset;
+    margin-bottom: 0;
   }
+}
 </style>

@@ -64,7 +64,9 @@ const { username, open, loading, groups, ontoggle }: Props = $props();
                   >
                     {dup.question}
                   </a>
-                  <span class="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 font-mono text-xs text-primary shrink-0">
+                  <span
+                    class="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 font-mono text-xs text-primary shrink-0"
+                  >
                     {dup.relevance}%
                   </span>
                 </li>

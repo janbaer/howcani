@@ -14,3 +14,13 @@ preload = ["./src/test-preload.ts"]
 
 [serve.static]
 plugins = ["bun-plugin-svelte"]
+
+[fmt]
+printWidth = 120
+singleQuote = true
+
+[fmt.svelte]
+indentScriptAndStyle = false
+
+[fmt.sortImports]
+newlinesBetween = false

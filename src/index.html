@@ -10,15 +10,18 @@
     <link rel="stylesheet" href="./styles/main.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <script>
       (() => {
-        var t = localStorage.getItem("howcani_theme");
-        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches))
-          document.documentElement.classList.add("dark");
-        var m = document.createElement("link");
-        m.rel = "manifest";
-        m.href = "/app.webmanifest";
+        var t = localStorage.getItem('howcani_theme');
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark');
+        var m = document.createElement('link');
+        m.rel = 'manifest';
+        m.href = '/app.webmanifest';
         document.head.appendChild(m);
       })();
     </script>
@@ -68,20 +71,43 @@
       }
 
       /* Markdown content styles */
-      .prose h1, .prose h2, .prose h3, .prose h4 {
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
         font-family: 'IBM Plex Sans', sans-serif;
         font-weight: 600;
         margin-top: 1.5em;
         margin-bottom: 0.5em;
       }
-      .prose h1 { font-size: 1.5rem; }
-      .prose h2 { font-size: 1.25rem; }
-      .prose h3 { font-size: 1.1rem; }
-      .prose p { margin-bottom: 0.75em; line-height: 1.7; }
-      .prose ul, .prose ol { margin-bottom: 0.75em; padding-left: 1.5em; }
-      .prose li { margin-bottom: 0.25em; line-height: 1.6; }
-      .prose ul { list-style-type: disc; }
-      .prose ol { list-style-type: decimal; }
+      .prose h1 {
+        font-size: 1.5rem;
+      }
+      .prose h2 {
+        font-size: 1.25rem;
+      }
+      .prose h3 {
+        font-size: 1.1rem;
+      }
+      .prose p {
+        margin-bottom: 0.75em;
+        line-height: 1.7;
+      }
+      .prose ul,
+      .prose ol {
+        margin-bottom: 0.75em;
+        padding-left: 1.5em;
+      }
+      .prose li {
+        margin-bottom: 0.25em;
+        line-height: 1.6;
+      }
+      .prose ul {
+        list-style-type: disc;
+      }
+      .prose ol {
+        list-style-type: decimal;
+      }
       .prose code {
         font-family: 'JetBrains Mono', monospace;
         font-size: 0.85em;
@@ -108,7 +134,9 @@
         text-decoration: underline;
         text-underline-offset: 2px;
       }
-      .prose a:hover { opacity: 0.8; }
+      .prose a:hover {
+        opacity: 0.8;
+      }
       .prose blockquote {
         border-left: 3px solid hsl(var(--border));
         padding-left: 1em;
@@ -116,7 +144,9 @@
         color: hsl(var(--muted-foreground));
         font-style: italic;
       }
-      .prose strong { font-weight: 600; }
+      .prose strong {
+        font-weight: 600;
+      }
       .prose hr {
         border: none;
         border-top: 1px solid hsl(var(--border));
@@ -125,11 +155,20 @@
 
       /* Skeleton loading animation */
       @keyframes shimmer {
-        0% { background-position: -200% 0; }
-        100% { background-position: 200% 0; }
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
       }
       .skeleton {
-        background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--muted-foreground) / 0.08) 50%, hsl(var(--muted)) 75%);
+        background: linear-gradient(
+          90deg,
+          hsl(var(--muted)) 25%,
+          hsl(var(--muted-foreground) / 0.08) 50%,
+          hsl(var(--muted)) 75%
+        );
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
         border-radius: 4px;
@@ -137,8 +176,14 @@
 
       /* Fade-in animation */
       @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(6px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
       .fade-in {
         animation: fadeIn 0.3s ease-out both;
@@ -146,9 +191,10 @@
 
       /* Dialog open/close animation */
       dialog[open] {
-        transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                    display 0.3s allow-discrete;
+        transition:
+          opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+          display 0.3s allow-discrete;
         opacity: 1;
         transform: scale(1) translateY(0);
       }
@@ -167,12 +213,20 @@
         animation: 400ms ease-in-out both theme-reveal-out;
       }
       @keyframes theme-reveal-in {
-        from { clip-path: circle(0% at 93% 2%); }
-        to   { clip-path: circle(150% at 93% 2%); }
+        from {
+          clip-path: circle(0% at 93% 2%);
+        }
+        to {
+          clip-path: circle(150% at 93% 2%);
+        }
       }
       @keyframes theme-reveal-out {
-        from { clip-path: circle(150% at 93% 2%); }
-        to   { clip-path: circle(0% at 93% 2%); }
+        from {
+          clip-path: circle(150% at 93% 2%);
+        }
+        to {
+          clip-path: circle(0% at 93% 2%);
+        }
       }
 
       /* Code preview in cards */

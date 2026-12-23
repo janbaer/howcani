@@ -1,4 +1,4 @@
-import { type AuthProvider, auth, onSessionExpired, setAccessToken, type User } from './api';
+import { auth, type AuthProvider, onSessionExpired, setAccessToken, type User } from './api';
 import { navigate } from './router.svelte';
 
 interface AuthState {

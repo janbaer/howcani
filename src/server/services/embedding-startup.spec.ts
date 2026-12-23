@@ -2,9 +2,9 @@ import { beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { __setConfigForTests } from '../config/config.service';
 import { db } from '../db/database';
 import { clearTestDatabase, setupTestDatabase } from '../db/test-helpers';
-import { EmbeddingService } from './embedding.service';
 import type { EmbeddingProvider } from './embedding-providers/embedding-provider';
 import { verifyEmbeddingShape } from './embedding-startup';
+import { EmbeddingService } from './embedding.service';
 
 function makeService(model: string, dimension: number): EmbeddingService {
   const provider: EmbeddingProvider = {

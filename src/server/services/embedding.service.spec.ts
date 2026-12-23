@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { __seedDefaultConfigForTests, __setConfigForTests } from '../config/config.service';
 import { mockFetch } from '../test-stubs';
-import { EmbeddingService } from './embedding.service';
 import type { EmbeddingProvider } from './embedding-providers/embedding-provider';
+import { EmbeddingService } from './embedding.service';
 
 function makeProvider(overrides: Partial<EmbeddingProvider> = {}): EmbeddingProvider {
   return {

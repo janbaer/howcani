@@ -49,11 +49,7 @@ function handleCancel() {
 }
 </script>
 
-<dialog
-  bind:this={dialogElement}
-  class="dialog max-w-md w-full"
-  onclose={handleCancel}
->
+<dialog bind:this={dialogElement} class="dialog max-w-md w-full" onclose={handleCancel}>
   {#if item}
     <div class="p-6">
       <!-- Header -->
@@ -63,9 +59,7 @@ function handleCancel() {
 
       <!-- Message -->
       <div class="space-y-4">
-        <p class="font-mono text-sm text-muted-foreground">
-          Are you sure you want to delete this question?
-        </p>
+        <p class="font-mono text-sm text-muted-foreground">Are you sure you want to delete this question?</p>
 
         <div class="rounded-lg bg-muted p-3">
           <p class="font-mono text-sm text-card-foreground font-medium">
@@ -73,9 +67,7 @@ function handleCancel() {
           </p>
         </div>
 
-        <p class="font-mono text-xs text-red-500">
-          This action cannot be undone.
-        </p>
+        <p class="font-mono text-xs text-red-500">This action cannot be undone.</p>
 
         <!-- Error Message -->
         {#if error}
@@ -87,24 +79,16 @@ function handleCancel() {
 
       <!-- Actions -->
       <div class="modal-actions">
-        <Button
-          type="button"
-          variant="cancel"
-          onclick={handleCancel}
-          disabled={loading}
-        >
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          variant="delete-action"
-          onclick={handleDelete}
-          disabled={loading}
-        >
+        <Button type="button" variant="cancel" onclick={handleCancel} disabled={loading}>Cancel</Button>
+        <Button type="button" variant="delete-action" onclick={handleDelete} disabled={loading}>
           {#if loading}
             <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
             </svg>
           {/if}
           Delete
