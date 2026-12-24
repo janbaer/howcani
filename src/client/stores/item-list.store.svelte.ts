@@ -28,11 +28,14 @@ export class ItemListStore {
   private searchRestoredForUser: string | null = null;
 
   get pageSize() {
-    return Math.max(10, Math.floor(window.innerHeight / 200) * 6);
+    const sidebarWidth = window.innerWidth >= 1024 ? 208 : 0;
+    const columns = Math.max(1, Math.floor((window.innerWidth - sidebarWidth - 16) / 432));
+    const rows = Math.ceil(window.innerHeight / 400) + 1;
+    return Math.max(10, columns * rows);
   }
 
   get hasMore() {
-    return this.offset + this.pageSize < this.total;
+    return this.items.length < this.total;
   }
 
   private filterKey(username: string) {
@@ -60,11 +63,11 @@ export class ItemListStore {
       this.selectedTags = [...this.selectedTags, tagName];
     }
     this.saveFilter(username, this.selectedTags, searchQuery);
-    this.offset = 0;
     this.loadItems(username, searchQuery);
   }
 
   async loadItems(username: string, searchQuery: string, append = false) {
+    this.offset = append ? this.items.length : 0;
     this.loading = true;
     this.error = null;
     try {
@@ -97,7 +100,6 @@ export class ItemListStore {
   }
 
   loadMore(username: string, searchQuery: string) {
-    this.offset += this.pageSize;
     this.loadItems(username, searchQuery, true);
   }
 

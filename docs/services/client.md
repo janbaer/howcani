@@ -32,6 +32,12 @@ The list is CSS multi-column (`columns: 26rem`, cards `break-inside: avoid`) and
 
 Satisfies: R15 · Origin: improve-listview-layout, add-web-manifest, #56 · Date: 2026-02-15, 2026-03-06
 
+## The first page is sized to the window and shown without animation
+
+`ItemListStore.pageSize` estimates columns and rows from the window plus one spare row, because every hidden card costs Markdown rendering and masonry layout before the first paint. Its constants follow the `26rem` card width, the sidebar width and the `15rem` preview height, so they change together. The next page starts at `items.length`, not at a multiple of `pageSize`, which changes on resize. Only cards loaded by scrolling use `scrollReveal`.
+
+Satisfies: R15 · Date: 2026-12-24
+
 ## The tag color list exists twice
 
 The color picker's `PRESET_COLORS` must start with the backend's `DEFAULT_COLORS` (`domain/tag.ts`), which picks the color for auto-created tags. Change the backend list and the picker has to follow. Tags are created implicitly, so there is no POST; deleting a tag removes it from all items.

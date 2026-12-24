@@ -1,3 +1,13 @@
+<script module lang="ts">
+// Marks previews as clipped when their content overflows the max-height,
+// so the fade-out mask only appears when something is actually cut off.
+// Shared by all cards: measuring everything before toggling any class avoids a relayout per card.
+const clipObserver = new ResizeObserver((entries) => {
+  const measured = entries.map(({ target }) => ({ target, clipped: target.scrollHeight > target.clientHeight + 1 }));
+  for (const { target, clipped } of measured) target.classList.toggle('clipped', clipped);
+});
+</script>
+
 <script lang="ts">
 import { formatTimestamp, type Item } from '../../lib/items.svelte';
 import { link, navigate } from '../../lib/router.svelte';
@@ -16,13 +26,9 @@ interface Props {
 
 const { item, username, isOwner, onEdit, onDelete, onKeyDown }: Props = $props();
 
-// Marks the preview as clipped when its content overflows the max-height,
-// so the fade-out mask only appears when something is actually cut off.
 function clipFade(node: HTMLElement) {
-  const update = () => node.classList.toggle('clipped', node.scrollHeight > node.clientHeight + 1);
-  const observer = new ResizeObserver(update);
-  observer.observe(node);
-  return { destroy: () => observer.disconnect() };
+  clipObserver.observe(node);
+  return { destroy: () => clipObserver.unobserve(node) };
 }
 
 function handleCardClick(e: MouseEvent) {

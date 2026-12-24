@@ -16,6 +16,9 @@ import { setTagOverlayAvailable } from '../lib/tag-overlay.svelte';
 import { ItemListStore } from '../stores/item-list.store.svelte';
 
 function scrollReveal(node: HTMLElement, index = 0) {
+  // The first page shows at once, only cards loaded by scrolling animate in
+  if (store.offset === 0) return;
+
   // Stagger delay: 50ms per card, capped at 300ms so deep items don't wait forever
   const delay = Math.min(index * 50, 300);
 
