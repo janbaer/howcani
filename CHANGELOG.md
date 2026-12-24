@@ -2,6 +2,14 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.159 - 2026-12-24
+---
+
+- Dark mode follows the theme toggle everywhere. The error boxes and the editor followed the operating system or stayed light, so text was hard to read when the two differed. JetBrains Mono is used again where the design asks for it.
+- Enter on a delete button opened the edit dialog; it now opens the delete dialog. Enter on a tag filters by it, editing goes through its edit button.
+- Screen readers get names for dialogs, search, editor and icon buttons, and password managers recognise the login and registration fields.
+- Answers can no longer contain a form that sends input to another site.
+
 ## 3.0.158 - 2026-12-24
 ---
 
