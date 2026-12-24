@@ -2,6 +2,11 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.158 - 2026-12-24
+---
+
+- Shortened the blank wait of two to three seconds when opening the item list. Most of it was spent laying out cards again and again, many of them outside the window. The first page now holds only about as many cards as fit the window and appears without the fade-in; cards loaded by scrolling still animate.
+
 ## 3.0.157 - 2026-12-21
 ---
 
