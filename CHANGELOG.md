@@ -2,6 +2,11 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.161 - 2026-12-24
+---
+
+- Pressing Enter on an empty line in the editor did nothing in Firefox, so an answer could not contain several empty lines in a row. The editor now handles Enter itself, and Ctrl+Z undoes changes, which did not work in any browser.
+
 ## 3.0.160 - 2026-12-24
 ---
 
