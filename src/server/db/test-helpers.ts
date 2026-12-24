@@ -4,8 +4,8 @@ import { __setConfigForTests } from '../config/config.service';
 import { db, setDatabase } from './database';
 import { runMigrations } from './migrations';
 
-export function setupTestDatabase(): void {
-  __setConfigForTests({});
+export function setupTestDatabase(config: unknown = {}): void {
+  __setConfigForTests(config);
 
   const memDb = new Database(':memory:', { strict: true });
   memDb.run('PRAGMA foreign_keys = ON');

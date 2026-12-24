@@ -1,11 +1,18 @@
-import { beforeAll, describe, expect, test } from 'bun:test';
-import { db } from './database';
+import { Database } from 'bun:sqlite';
+import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
+import { load } from 'sqlite-vec';
+import * as database from './database';
+import { db, setDatabase } from './database';
 import { runMigrations } from './migrations';
 import { setupTestDatabase } from './test-helpers';
 
-describe('migrations', () => {
+function findVecItemsDdl(): string | undefined {
+  return db.query<{ sql: string }, []>("SELECT sql FROM sqlite_master WHERE name = 'vec_items'").get()?.sql;
+}
+
+describe.each([1536, 768])('migrations at embedding dimension %i', (dimension) => {
   beforeAll(() => {
-    setupTestDatabase();
+    setupTestDatabase({ embedding: { dimension } });
   });
 
   test('sqlite-vec extension is loaded', () => {
@@ -29,11 +36,8 @@ describe('migrations', () => {
     expect(names).toContain('created_at');
   });
 
-  test('vec_items virtual table exists after migration 7', () => {
-    const result = db
-      .query<{ name: string }, [string]>("SELECT name FROM sqlite_master WHERE type='table' AND name=?")
-      .get('vec_items');
-    expect(result?.name).toBe('vec_items');
+  test('vec_items virtual table has the configured dimension after migration 7', () => {
+    expect(findVecItemsDdl()).toContain(`float[${dimension}]`);
   });
 
   test('app_settings table is dropped after migration 14', () => {
@@ -67,5 +71,28 @@ describe('migrations', () => {
 
     expect(integrity).not.toThrow();
     expect(db.query<{ n: number }, []>('SELECT count(*) AS n FROM items_fts_docsize').get()?.n).toBe(1);
+  });
+
+  test('skips vec_items without sqlite-vec and creates it on the next start with it', () => {
+    const memDb = new Database(':memory:', { strict: true });
+    setDatabase(memDb);
+    const vecAvailable = spyOn(database, 'isSqliteVecAvailable').mockReturnValue(false);
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      runMigrations();
+
+      expect(findVecItemsDdl()).toBeUndefined();
+      expect(db.query<{ user_version: number }, []>('PRAGMA user_version').get()?.user_version).toBeGreaterThan(7);
+
+      load(memDb);
+      vecAvailable.mockReturnValue(true);
+      runMigrations();
+
+      expect(findVecItemsDdl()).toContain(`float[${dimension}]`);
+    } finally {
+      vecAvailable.mockRestore();
+      warn.mockRestore();
+    }
   });
 });
