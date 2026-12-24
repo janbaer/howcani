@@ -2,6 +2,12 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.162 - 2026-12-24
+---
+
+- The browser now runs only HowCanI's own scripts, and no other site can show the app in a frame. The login token is stored in the browser, so a script that slipped into an answer could have read it. Images in answers load over `https:` only.
+- The fonts come from HowCanI itself, so opening the app no longer contacts Google.
+
 ## 3.0.161 - 2026-12-24
 ---
 
