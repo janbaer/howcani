@@ -46,14 +46,37 @@ const { outputs: clientOutputs } = await Bun.build({
   ],
 });
 
-// Bun registers a route for every file listed here, as it does for an HTML import
+// SHA-256 of the inline script in src/index.html; check:dist prints the new value when the script changes
+const inlineScriptHash = 'sha256-gUPdcQDAQz2SAVZ7q84n9Se0qIYvkieguz9RALqbnj0=';
+
+const pageHeaders = {
+  'content-security-policy': [
+    "default-src 'self'",
+    `script-src 'self' '${inlineScriptHash}'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' https:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; '),
+  'referrer-policy': 'same-origin',
+  'x-content-type-options': 'nosniff',
+};
+
+// Bun registers a route for every file listed here, as it does for an HTML import, and sends its headers
 const clientManifest = {
   index: 'src/index.html',
   files: clientOutputs.map((output) => ({
     path: relative(outdir, output.path),
     loader: output.loader,
     isEntry: output.kind === 'entry-point',
-    headers: { etag: output.hash ?? '', 'content-type': output.type },
+    headers: {
+      etag: output.hash ?? '',
+      'content-type': output.type,
+      ...(output.loader === 'html' && pageHeaders),
+    },
   })),
 } satisfies Bun.HTMLBundle;
 

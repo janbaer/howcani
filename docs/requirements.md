@@ -23,3 +23,5 @@ This document lists what the project must do, one requirement per line with a st
 - **R19** The system SHALL tell an open client when a newer version has been deployed.
 - **R20** When `auth.provider` is `oidc`, the system SHALL authenticate users via an OIDC provider, map them to existing users by username, and disable password login and registration.
 - **R21** The system SHALL let a user export their own items as a JSON file on demand.
+- **R22** The system SHALL send security headers that let a page run only the app's own scripts.
+- **R23** The system SHALL NOT load fonts from third parties.

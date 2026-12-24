@@ -8,6 +8,7 @@ const root = join(import.meta.dir, '..');
 const maxFirstPageBytes = 400_000;
 const editorMarker = 'cm-editor';
 const startTimeoutMs = 20_000;
+const appPages = ['/', '/login', '/register', '/settings', '/jan/items', '/jan/items/1'];
 
 async function findFreePort(): Promise<number> {
   const probe = Bun.serve({ port: 0, fetch: () => new Response() });
@@ -26,6 +27,56 @@ async function waitForServer(server: Bun.Subprocess, url: string) {
     await Bun.sleep(100);
   }
   throw new Error(`the built server did not answer within ${startTimeoutMs / 1000} seconds`);
+}
+
+function parsePolicy(policy: string): Map<string, string[]> {
+  return new Map(
+    policy.split(';').map((directive) => {
+      const [name, ...values] = directive.trim().split(/\s+/);
+      return [name, values];
+    }),
+  );
+}
+
+async function checkPageHeaders(pageUrl: string) {
+  const res = await fetch(pageUrl);
+  const inlineScripts: string[] = [];
+  const eventHandlers: string[] = [];
+  const page = new HTMLRewriter()
+    .on('*', {
+      element: (element) => {
+        for (const [name] of element.attributes) if (name.startsWith('on')) eventHandlers.push(name);
+      },
+    })
+    .on('script:not([src])', {
+      element: () => void inlineScripts.push(''),
+      text: (chunk) => void (inlineScripts[inlineScripts.length - 1] += chunk.text),
+    })
+    .transform(res);
+  await page.text();
+
+  const policy = parsePolicy(res.headers.get('content-security-policy') ?? '');
+  const scriptSources = policy.get('script-src') ?? [];
+  const isStrict =
+    scriptSources.length > 0 &&
+    !scriptSources.includes("'unsafe-inline'") &&
+    !scriptSources.includes("'unsafe-eval'") &&
+    policy.get('connect-src')?.join(' ') === "'self'" &&
+    policy.get('frame-ancestors')?.join(' ') === "'none'";
+  if (!isStrict) throw new Error(`${pageUrl} has no strict Content-Security-Policy`);
+  if (res.headers.get('x-content-type-options') !== 'nosniff' || !res.headers.get('referrer-policy')) {
+    throw new Error(`${pageUrl} misses X-Content-Type-Options or Referrer-Policy`);
+  }
+
+  if (eventHandlers.length > 0) {
+    throw new Error(`${pageUrl} has inline event handlers the policy blocks: ${eventHandlers.join(', ')}`);
+  }
+  for (const script of inlineScripts) {
+    const hash = `sha256-${new Bun.CryptoHasher('sha256').update(script).digest('base64')}`;
+    if (!scriptSources.includes(`'${hash}'`)) {
+      throw new Error(`${pageUrl} has an inline script the policy blocks, script-src needs '${hash}'`);
+    }
+  }
 }
 
 async function readScriptPaths(pageUrl: string): Promise<string[]> {
@@ -102,6 +153,7 @@ const server = Bun.spawn(['bun', 'run', 'src/server/index.js'], {
 try {
   const url = `http://localhost:${port}`;
   await waitForServer(server, url);
+  for (const path of appPages) await checkPageHeaders(`${url}${path}`);
   await checkScripts(`${url}/`);
 } catch (error) {
   console.error(`Error: ${error instanceof Error ? error.message : error}`);

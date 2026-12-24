@@ -20,6 +20,7 @@ import { verifyEmbeddingShape } from './services/embedding-startup';
 import { embeddingService } from './services/embedding.service';
 import { assertOidcConfigured } from './services/oidc.service';
 import { schedulerService } from './services/scheduler.service';
+import { serveStaticFile } from './static-files';
 
 console.log(`[howcani] v${appVersion}`);
 
@@ -93,31 +94,11 @@ export default {
       return new Response('Service worker not found', { status: StatusCodes.NOT_FOUND });
     }
 
-    // Static files from public directory
-    const staticFiles = new Set(['/favicon.svg', '/logo.svg', '/robots.txt', '/app.webmanifest']);
-    const staticExtensions = ['.css'];
-    const isStaticFile =
-      staticFiles.has(url.pathname) ||
-      staticExtensions.some((ext) => url.pathname.endsWith(ext)) ||
-      url.pathname.startsWith('/icons/');
+    const staticFile = await serveStaticFile(url.pathname);
+    if (staticFile) return staticFile;
 
     // In production, also serve bundled chunks from dist/
     const isChunkFile = !isDev && url.pathname.match(/^\/chunk-[a-z0-9]+\.(js|css)$/i);
-
-    if (isStaticFile) {
-      const publicDir = resolve('./public');
-      const requestedPath = resolve(publicDir, url.pathname.slice(1));
-
-      // Prevent directory traversal attacks
-      if (!requestedPath.startsWith(publicDir)) {
-        return new Response(getReasonPhrase(StatusCodes.FORBIDDEN), { status: StatusCodes.FORBIDDEN });
-      }
-
-      const file = Bun.file(requestedPath);
-      if (await file.exists()) {
-        return new Response(file);
-      }
-    }
 
     // Serve bundled chunks in production
     if (isChunkFile) {

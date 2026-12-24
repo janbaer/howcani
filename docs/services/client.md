@@ -34,7 +34,7 @@ Satisfies: R15 · Origin: #68, mobile-tag-list · Date: 2026-03-09, 2026-02-14
 
 ## Masonry uses multi-column with a grid enhancement
 
-The list is CSS multi-column (`columns: 26rem`, cards `break-inside: avoid`) and switches to grid with `@supports (display: grid-lanes)` or `grid-template-rows: masonry`. Multi-column was rejected in the first design and brought back in #56. Cards must not set `min-height`. The manifest `theme_color` must equal the light-mode `--primary`, and `index.html` has a second `theme-color` pair that `theme.svelte.ts` keeps in sync. `app.webmanifest` has to be in the static file set in `src/server/index.ts`, or it is not served.
+The list is CSS multi-column (`columns: 26rem`, cards `break-inside: avoid`) and switches to grid with `@supports (display: grid-lanes)` or `grid-template-rows: masonry`. Multi-column was rejected in the first design and brought back in #56. Cards must not set `min-height`. The manifest `theme_color` must equal the light-mode `--primary`, and `index.html` has a second `theme-color` pair that `theme.svelte.ts` keeps in sync. `app.webmanifest` has to be in the static file set in `src/server/static-files.ts`, or it is not served.
 
 Satisfies: R15 · Origin: improve-listview-layout, add-web-manifest, #56 · Date: 2026-02-15, 2026-03-06
 
@@ -55,3 +55,9 @@ Satisfies: R17 · Origin: implement-tag-management-ui, implement-tag-management 
 The toggle sets `.dark` on `<html>`. Tailwind's `dark:` follows the OS unless `@custom-variant dark` in `app.css` points it at that class. `color-scheme` is set next to the color tokens in `index.html`; `light-dark()` in the editor and native controls depend on it.
 
 Date: 2026-12-24
+
+## The security headers are part of the build
+
+`build-client.ts` sets them on the page in the manifest it hands to the server build, and Bun sends them on every route of the HTML import. Only the built page has them: Bun's dev server injects an inline script the policy would block, and `bun run start` sends none either, so test the policy against `dist/`. The theme script in `index.html` stays inline because it must run before the first paint; the policy allows it by a fixed hash, because one computed during the build would allow any inline script. After a change to the script `check:dist` fails and prints the new hash. The `@font-face` rules are in `index.html` because the bundler cannot resolve `/fonts/` URLs in a stylesheet. Fonts are cached for 30 days, so a changed one gets a new file name. Images in answers load over `https:` only, `http:` and `data:` images are blocked on purpose.
+
+Satisfies: R22, R23 · Origin: #243 · Date: 2026-12-24
