@@ -17,6 +17,12 @@ Satisfies: R16 · Origin: #229 · Date: 2026-12-03
 
 Satisfies: R16 · Origin: #124, #126 · Date: 2026-09-18
 
+## Client and server are built separately, the result is started
+
+Code splitting for the client in a shared build also splits the server bundle, which then fails to start although the build passes. `build-client.ts` therefore builds the client with splitting first and hands its file list to the server build in place of `index.html`. The list has the type `Bun.HTMLBundle`, but handing in one's own through a plugin is not documented, so a Bun update may break it. `check:dist` in `check:all` catches that: it starts the built server, fetches every script and fails when the first page loads more than 400 KB of JavaScript. The Docker build does not run it, so `bun run build:docker` publishes without this check.
+
+Satisfies: R15, R16 · Origin: #241 · Date: 2026-12-24
+
 ## The version comes from the build
 
 `/api/health` reads `APP_VERSION` injected at build and falls back to `npm_package_version`, which only exists in dev: the production image has no `package.json`. The footer imports `package.json` directly; a Bun `define` there breaks the dev server, which bundles without `build-client.ts`. A copied `dist/` without a rebuild shows a stale version.

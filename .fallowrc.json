@@ -6,6 +6,7 @@
     "scripts/bump-version.ts",
     "scripts/check-bun-pins.ts",
     "scripts/check-deploy.ts",
+    "scripts/check-dist.ts",
     "scripts/check-svelte-lint.ts",
     "public/sw.js",
     "src/styles/app.css"

@@ -20,6 +20,12 @@ Carta hit Svelte 5 and native `<dialog>` problems and was dropped. External `val
 
 Satisfies: R3 · Origin: implement-item-management-ui, #50 · Date: 2026-02-09, 2026-03-01
 
+## The editor is loaded when the dialog opens
+
+CodeMirror with its languages was most of the client JavaScript, but only create and edit need it, so `ItemFormModal` imports `MarkdownEditor` dynamically; a static import anywhere puts it back on the first page. There is no preload in the background. A tab that stayed open across a deploy asks for an editor file that no longer exists. The dialog then shows a message with a reload button instead of reloading on its own, because a reload discards what was typed; question and tags can still be saved, the existing answer is kept.
+
+Satisfies: R15 · Origin: #241 · Date: 2026-12-24
+
 ## App shell mode is opt-in, the `lg` classes move together
 
 ItemList uses fixed-height regions with independent scroll through `Layout appShell`; new pages that need it must pass `appShell={true}`. The `{#key path}` wrapper in `App.svelte` needs `h-full` or the page collapses. Below `lg` (1024px) the sidebar is replaced by a chip strip and a slide-in overlay. The `lg` classes in ItemList, the overlay and the header must change together. The overlay toggle sits in the header below `md` only, so between 768 and 1023px nothing opens it; accepted, that width is not used.

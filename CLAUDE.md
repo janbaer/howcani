@@ -17,7 +17,7 @@ bun run lint         # Check with bun fmt and bun lint (must pass before committ
 bun run lint:fix     # Auto-fix lint and formatting issues
 ```
 
-Tests use in-memory SQLite — no setup needed. Git hooks (via `simple-git-hooks`) enforce quality automatically: `pre-commit` runs lint, `pre-push` runs `bun run check:all` (pins, build, type checks, lint, the Svelte lint guard, the dead-code check and tests), the same as the CI `check` job. No manual invocation needed before committing or pushing.
+Tests use in-memory SQLite — no setup needed. Git hooks (via `simple-git-hooks`) enforce quality automatically: `pre-commit` runs lint, `pre-push` runs `bun run check:all` (pins, build, a start and size check of the built server, type checks, lint, the Svelte lint guard, the dead-code check and tests), the same as the CI `check` job. No manual invocation needed before committing or pushing.
 
 Tests must run with `--isolate`.
 

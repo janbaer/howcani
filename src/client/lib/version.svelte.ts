@@ -55,7 +55,11 @@ export function getVersionState() {
 }
 
 export function refresh() {
-  registration?.waiting?.postMessage('SKIP_WAITING');
+  if (!registration?.waiting) {
+    window.location.reload();
+    return;
+  }
+  registration.waiting.postMessage('SKIP_WAITING');
   const timeout = setTimeout(() => window.location.reload(), 5000);
   navigator.serviceWorker.addEventListener(
     'controllerchange',

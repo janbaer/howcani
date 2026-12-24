@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Item, TagWithCount } from '../../lib/items.svelte';
+import { refresh } from '../../lib/version.svelte';
 import Button from './Button.svelte';
-import MarkdownEditor from './MarkdownEditor.svelte';
 
 interface Props {
   item: Item | null | undefined;
@@ -194,13 +194,31 @@ function removeTag(tagName: string) {
         <!-- Answer Editor -->
         <div>
           <span class="form-label"> Answer (Markdown) </span>
-          <MarkdownEditor
-            label="Answer (Markdown)"
-            value={answer}
-            onChange={(val) => (answer = val)}
-            disabled={loading}
-            placeholder="Enter your answer in Markdown format..."
-          />
+          {#await import('./MarkdownEditor.svelte')}
+            <div
+              role="status"
+              class="flex h-[300px] items-center justify-center rounded-lg border border-input font-mono text-sm text-muted-foreground"
+            >
+              Loading editor...
+            </div>
+          {:then { default: MarkdownEditor }}
+            <MarkdownEditor
+              label="Answer (Markdown)"
+              value={answer}
+              onChange={(val) => (answer = val)}
+              disabled={loading}
+              placeholder="Enter your answer in Markdown format..."
+            />
+          {:catch}
+            <div
+              role="alert"
+              class="flex h-[300px] flex-col items-center justify-center gap-3 rounded-lg border border-input px-4 text-center text-sm"
+            >
+              <p>The editor could not be loaded. HowCanI may have been updated since you opened this page.</p>
+              <p class="text-muted-foreground">Reloading discards what you have entered in this dialog.</p>
+              <Button type="button" onclick={refresh} size="sm">Reload</Button>
+            </div>
+          {/await}
         </div>
 
         <!-- Tag Input -->

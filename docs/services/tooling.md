@@ -5,7 +5,7 @@
 
 ## Git hooks via simple-git-hooks
 
-Lint runs on pre-commit (under a second); pre-push and the CI `check` job both run `bun run check:all` (pins, build, both type checks, lint, the Svelte lint guard, the fallow dead-code check, tests), so a new check is added in that one script and takes effect in both. The hook is the fast local feedback, CI is the gate. `simple-git-hooks` was chosen over husky (needs a `.husky` directory); it registers itself through `postinstall`. The trigger was broken import paths that only showed up in the browser. `--no-verify` is accepted because CI catches what it skips.
+Lint runs on pre-commit (under a second); pre-push and the CI `check` job both run `bun run check:all` (pins, build, a start of the built server, both type checks, lint, the Svelte lint guard, the fallow dead-code check, tests), so a new check is added in that one script and takes effect in both. The hook is the fast local feedback, CI is the gate. `simple-git-hooks` was chosen over husky (needs a `.husky` directory); it registers itself through `postinstall`. The trigger was broken import paths that only showed up in the browser. `--no-verify` is accepted because CI catches what it skips.
 
 Origin: add-git-hooks · Date: 2026-03-09
 
