@@ -2,6 +2,12 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.160 - 2026-12-24
+---
+
+- Opening HowCanI no longer downloads the Markdown editor, which was most of the 1.86 MB of JavaScript although most visits only read. It loads when the create or edit dialog opens. If the editor file is gone because a new version was deployed in the meantime, the dialog says so and offers a reload.
+- The built server is now started and checked before every deploy, because a broken bundle could pass the build and go live.
+
 ## 3.0.159 - 2026-12-24
 ---
 
