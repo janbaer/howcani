@@ -59,3 +59,26 @@ Origin: initial · Date: 2026-12-20
 The CDN script was replaced by the v4 CLI because `@apply` cannot work with a runtime CDN. Build-time CSS only contains classes it can scan, so `@source` has to cover all `.svelte` and `.ts` files or dynamically built class strings get purged. `@layer components` with `@apply` is avoided: those classes silently ignore variants (`hover:card`). Variant logic for buttons lives in `Button.svelte`; the remaining shared classes (`card`, `input`, `dialog`, ...) are `@utility` blocks. `prettier-plugin-tailwindcss` is out, the project formats with `bun fmt`.
 
 Origin: #39, #81 · Date: 2026-02-25, 2026-03-14
+
+## Project skills are committed under `.claude/skills/`
+
+| Skill | Purpose | Source |
+|---|---|---|
+| `bun-development` | Working with the Bun runtime, bundler and tests | Third-party, origin not recorded |
+| `howcani` | Searches the HowCanI knowledge base before answering "How can I" questions | Own |
+| `modern-web-guidance` | Current web platform guides and a scan for legacy patterns | `GoogleChrome/modern-web-guidance`, 1.0.5 |
+| `svelte-code-writer` | Svelte 5 documentation lookup and code analysis | Third-party, origin not recorded |
+| `svelte5-best-practices` | Svelte 5 patterns and Svelte 4 migration | Third-party (`ejirocodes`), 1.0.0 |
+| `verify` | Runs the quality gate | Own |
+
+A checkout contains all of them, nothing has to be installed. `modern-web-guidance` is installed and updated with its own CLI, which also writes `skills-lock.json`:
+
+```bash
+bunx modern-web-guidance@1.0.5 install
+grep -rl 'modern-web-guidance@latest' .claude/skills/modern-web-guidance \
+  | xargs sed -i 's/modern-web-guidance@latest/modern-web-guidance@1.0.5/g'
+```
+
+The second command is needed after every install: the skill calls its CLI through `npx ...@latest`, which would run unpinned code and bypass `minimumReleaseAge`. Because of it the files no longer match `computedHash` in `skills-lock.json`. Guides that `retrieve` prints still name `@latest`; use the pinned version there too. For an update, change the version in both commands and in the table.
+
+Origin: initial · Date: 2026-12-24
