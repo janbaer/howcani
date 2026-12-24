@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
+import type { Item } from '../lib/items.svelte';
 import { stubBrowser } from '../lib/test-helpers';
 
 stubBrowser();
@@ -65,5 +66,32 @@ describe('ItemListStore paging', () => {
 
     expect(requests.at(-1)).toEqual({ limit: 18, offset: 0 });
     expect(store.items).toHaveLength(18);
+  });
+});
+
+describe('ItemListStore card keys', () => {
+  const item = { id: '1' } as Item;
+  const card = {};
+
+  function press(key: string, target: object) {
+    const store = new ItemListStore();
+    const preventDefault = mock(() => {});
+    store.handleCardKeyDown(
+      item,
+      { key, target, currentTarget: card, preventDefault } as unknown as KeyboardEvent,
+      true,
+    );
+    return { store, preventDefault };
+  }
+
+  test('acts on keys pressed on the card itself', () => {
+    expect(press('Enter', card).store.editingItem?.id).toBe('1');
+    expect(press('Delete', card).store.deletingItem?.id).toBe('1');
+  });
+
+  test('leaves keys to a button inside the card', () => {
+    const { store, preventDefault } = press('Enter', {});
+    expect(store.editingItem).toBeUndefined();
+    expect(preventDefault).not.toHaveBeenCalled();
   });
 });

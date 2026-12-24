@@ -29,6 +29,7 @@ function renderMarkdown(md: string): string {
   const raw = marked.parse(md, { renderer }) as string;
   return DOMPurify.sanitize(raw, {
     ADD_ATTR: ['target', 'rel'],
+    FORBID_TAGS: ['form'],
   });
 }
 

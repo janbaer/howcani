@@ -1,10 +1,12 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ─── Theme tokens ─────────────────────────────────────────────────────────── */
 
 @theme {
-  --font-family-sans: "IBM Plex Sans", ui-sans-serif, sans-serif;
-  --font-family-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* Colour tokens — wrap the CSS variables set in the HTML :root/:dark blocks */
   --color-background: hsl(var(--background));
@@ -19,6 +21,7 @@
   --color-card-foreground: hsl(var(--card-foreground));
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));

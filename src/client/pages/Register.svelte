@@ -64,6 +64,10 @@ async function handleSubmit(e: Event) {
           bind:value={username}
           class="input"
           placeholder="Choose a username"
+          autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
           required
           minlength="3"
           maxlength="30"
@@ -72,7 +76,15 @@ async function handleSubmit(e: Event) {
 
       <div>
         <label for="reg-email" class="auth-label"> Email </label>
-        <input type="email" id="reg-email" bind:value={email} class="input" placeholder="your@email.com" required />
+        <input
+          type="email"
+          id="reg-email"
+          bind:value={email}
+          class="input"
+          placeholder="your@email.com"
+          autocomplete="email"
+          required
+        />
       </div>
 
       <div>
@@ -83,6 +95,7 @@ async function handleSubmit(e: Event) {
           bind:value={password}
           class="input"
           placeholder="At least 8 characters"
+          autocomplete="new-password"
           required
           minlength="8"
         />
@@ -96,6 +109,7 @@ async function handleSubmit(e: Event) {
           bind:value={confirmPassword}
           class="input"
           placeholder="Repeat your password"
+          autocomplete="new-password"
           required
         />
       </div>

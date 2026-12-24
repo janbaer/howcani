@@ -62,7 +62,7 @@ function compileRoute(pattern: string, component: unknown): CompiledRoute {
 
 export function setRoutes(routes: Route[]) {
   // Sort: static routes first (more specific), then by segment count descending
-  const sorted = [...routes].sort((a, b) => {
+  const sorted = routes.toSorted((a, b) => {
     const aHasParams = a.pattern.includes(':');
     const bHasParams = b.pattern.includes(':');
     if (aHasParams !== bHasParams) return aHasParams ? 1 : -1;

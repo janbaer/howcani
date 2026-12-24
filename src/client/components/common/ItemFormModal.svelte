@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { item, onSave, onClose, existingTags }: Props = $props();
+const titleId = $props.id();
 
 let dialogElement: HTMLDialogElement;
 let questionInput: HTMLInputElement;
@@ -152,12 +153,18 @@ function removeTag(tagName: string) {
 }
 </script>
 
-<dialog bind:this={dialogElement} class="dialog max-w-4xl w-full" onclose={handleCancel} onkeydown={handleKeydown}>
+<dialog
+  bind:this={dialogElement}
+  aria-labelledby={titleId}
+  class="dialog max-w-4xl w-full"
+  onclose={handleCancel}
+  onkeydown={handleKeydown}
+>
   {#if item !== undefined}
     <div class="p-6">
       <!-- Header -->
       <div class="mb-6">
-        <h2 class="dialog-title">
+        <h2 id={titleId} class="dialog-title">
           {item ? 'Edit Question' : 'Create Question'}
         </h2>
         <p class="dialog-subtitle">
@@ -186,8 +193,9 @@ function removeTag(tagName: string) {
 
         <!-- Answer Editor -->
         <div>
-          <label class="form-label"> Answer (Markdown) </label>
+          <span class="form-label"> Answer (Markdown) </span>
           <MarkdownEditor
+            label="Answer (Markdown)"
             value={answer}
             onChange={(val) => (answer = val)}
             disabled={loading}

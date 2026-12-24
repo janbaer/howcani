@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { tag, onDelete, onClose }: Props = $props();
+const titleId = $props.id();
 
 let dialogElement: HTMLDialogElement;
 
@@ -49,12 +50,12 @@ function handleCancel() {
 }
 </script>
 
-<dialog bind:this={dialogElement} class="dialog max-w-md w-full" onclose={handleCancel}>
+<dialog bind:this={dialogElement} aria-labelledby={titleId} class="dialog max-w-md w-full" onclose={handleCancel}>
   {#if tag}
     <div class="p-6">
       <!-- Header -->
       <div class="mb-6">
-        <h2 class="dialog-title">Delete Tag</h2>
+        <h2 id={titleId} class="dialog-title">Delete Tag</h2>
         <p class="dialog-subtitle">
           Delete tag '<span class="font-semibold text-foreground">{tag.name}</span>'?
         </p>

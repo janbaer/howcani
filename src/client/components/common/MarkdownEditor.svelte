@@ -12,9 +12,10 @@ interface Props {
   onChange?: (value: string) => void;
   disabled?: boolean;
   placeholder?: string;
+  label: string;
 }
 
-const { value, onChange, disabled = false, placeholder: placeholderText }: Props = $props();
+const { value, onChange, disabled = false, placeholder: placeholderText, label }: Props = $props();
 
 let containerElement: HTMLDivElement;
 let view: EditorView | null = null;
@@ -25,23 +26,42 @@ const readOnlyCompartment = new Compartment();
 const highlightStyle = HighlightStyle.define([
   {
     tag: [tags.heading1, tags.heading2, tags.heading3, tags.heading4, tags.heading5, tags.heading6],
-    color: '#219',
+    color: 'light-dark(#219, #8ab4f8)',
     fontWeight: 'bold',
   },
   { tag: tags.strong, fontWeight: 'bold' },
   { tag: tags.emphasis, fontStyle: 'italic' },
   { tag: tags.strikethrough, textDecoration: 'line-through' },
-  { tag: tags.monospace, color: '#d14' },
-  { tag: tags.link, color: '#219', textDecoration: 'underline' },
-  { tag: tags.url, color: '#219' },
-  { tag: tags.meta, color: '#555' },
-  { tag: tags.comment, color: '#940' },
-  { tag: tags.keyword, color: '#708' },
-  { tag: [tags.string, tags.deleted], color: '#a11' },
-  { tag: [tags.regexp, tags.escape], color: '#e40' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#164' },
-  { tag: tags.invalid, color: '#f00' },
+  { tag: tags.monospace, color: 'light-dark(#d14, #f28b82)' },
+  { tag: tags.link, color: 'light-dark(#219, #8ab4f8)', textDecoration: 'underline' },
+  { tag: tags.url, color: 'light-dark(#219, #8ab4f8)' },
+  { tag: tags.meta, color: 'light-dark(#555, #9aa5ab)' },
+  { tag: tags.comment, color: 'light-dark(#940, #d7a65f)' },
+  { tag: tags.keyword, color: 'light-dark(#708, #d19af0)' },
+  { tag: [tags.string, tags.deleted], color: 'light-dark(#a11, #f0a08a)' },
+  { tag: [tags.regexp, tags.escape], color: 'light-dark(#c30, #ff9e64)' },
+  { tag: [tags.number, tags.bool, tags.null], color: 'light-dark(#164, #7fd1a0)' },
+  { tag: tags.invalid, color: 'light-dark(#d00, #ff6b6b)' },
 ]);
+
+const editorTheme = EditorView.theme({
+  '&': {
+    height: '300px',
+    fontFamily: "'JetBrains Mono', 'Courier New', monospace",
+    fontSize: '0.875rem',
+    border: '1px solid hsl(var(--border))',
+    borderRadius: '0.5rem',
+    background: 'hsl(var(--background))',
+    color: 'hsl(var(--foreground))',
+  },
+  '.cm-scroller': { fontFamily: 'inherit' },
+  '.cm-content': { caretColor: 'hsl(var(--foreground))' },
+  '.cm-gutters': {
+    background: 'hsl(var(--muted))',
+    borderRight: '1px solid hsl(var(--border))',
+    color: 'hsl(var(--muted-foreground))',
+  },
+});
 
 onMount(() => {
   const state = EditorState.create({
@@ -49,9 +69,11 @@ onMount(() => {
     extensions: [
       lineNumbers(),
       EditorView.lineWrapping,
+      EditorView.contentAttributes.of({ 'aria-label': label }),
       cmPlaceholder(placeholderText || 'Enter markdown here...'),
       markdown({ base: markdownLanguage, codeLanguages: languages }),
       syntaxHighlighting(highlightStyle),
+      editorTheme,
       readOnlyCompartment.of(EditorState.readOnly.of(disabled)),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && !isExternalUpdate && onChange) {
@@ -87,41 +109,3 @@ $effect(() => {
 </script>
 
 <div bind:this={containerElement}></div>
-
-<style>
-:global(.cm-editor) {
-  height: 300px;
-  font-family: 'JetBrains Mono', 'Courier New', monospace;
-  font-size: 0.875rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 0.5rem;
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-}
-
-:global(.cm-scroller),
-:global(.cm-content) {
-  background: hsl(var(--background));
-}
-
-:global(.cm-gutters) {
-  background: hsl(var(--muted));
-  border-right: 1px solid hsl(var(--border));
-}
-
-:global(.cm-lineNumbers .cm-gutterElement) {
-  color: hsl(var(--muted-foreground));
-}
-
-:global(.cm-cursor) {
-  border-left-color: hsl(var(--foreground));
-}
-
-:global(.cm-selectionBackground) {
-  background: hsl(var(--accent) / 0.3) !important;
-}
-
-:global(.cm-focused .cm-selectionBackground) {
-  background: hsl(var(--accent) / 0.5) !important;
-}
-</style>

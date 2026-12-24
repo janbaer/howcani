@@ -43,3 +43,9 @@ Satisfies: R15 · Date: 2026-12-24
 The color picker's `PRESET_COLORS` must start with the backend's `DEFAULT_COLORS` (`domain/tag.ts`), which picks the color for auto-created tags. Change the backend list and the picker has to follow. Tags are created implicitly, so there is no POST; deleting a tag removes it from all items.
 
 Satisfies: R17 · Origin: implement-tag-management-ui, implement-tag-management · Date: 2026-02-08, 2026-02-10
+
+## The theme is a class, everything else follows it
+
+The toggle sets `.dark` on `<html>`. Tailwind's `dark:` follows the OS unless `@custom-variant dark` in `app.css` points it at that class. `color-scheme` is set next to the color tokens in `index.html`; `light-dark()` in the editor and native controls depend on it.
+
+Date: 2026-12-24

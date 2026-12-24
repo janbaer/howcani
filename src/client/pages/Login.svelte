@@ -45,6 +45,10 @@ async function handleSubmit(e: Event) {
             bind:value={username}
             class="input"
             placeholder="Enter your username"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
             required
           />
         </div>
@@ -57,6 +61,7 @@ async function handleSubmit(e: Event) {
             bind:value={password}
             class="input"
             placeholder="Enter your password"
+            autocomplete="current-password"
             required
           />
         </div>

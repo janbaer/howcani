@@ -193,7 +193,7 @@ export class ItemListStore {
   }
 
   handleCardKeyDown(item: Item, e: KeyboardEvent, isOwner: boolean) {
-    if (!isOwner) return;
+    if (!isOwner || e.target !== e.currentTarget) return;
 
     if (e.key === 'Enter' && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey) {
       e.preventDefault();

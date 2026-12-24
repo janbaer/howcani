@@ -52,12 +52,9 @@ function closeModals() {
 }
 
 function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
-  if (!isOwner) return;
+  if (!isOwner || e.target !== e.currentTarget) return;
 
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    editingTag = tag;
-  } else if (e.key === 'Delete' || e.key === 'Backspace') {
+  if (e.key === 'Delete' || e.key === 'Backspace') {
     e.preventDefault();
     deletingTag = tag;
   }
@@ -95,7 +92,9 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
             <span class="truncate font-mono text-xs">{tag.name}</span>
 
             {#if isOwner}
-              <span class="ml-auto flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <span
+                class="ml-auto flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity"
+              >
                 <button
                   type="button"
                   onclick={(e) => handleEditClick(tag, e)}

@@ -51,7 +51,7 @@ function clearSearch() {
 <header class="sticky top-0 z-50 hidden md:block border-b border-border bg-card">
   <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
     <!-- Logo -->
-    <a href="/" use:link class="shrink-0">
+    <a href="/" use:link class="shrink-0" aria-label="HowCanI home">
       <svg class="h-8" style="aspect-ratio: 500/120" viewBox="0 0 500 120" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="cometShimmer" gradientUnits="userSpaceOnUse">
@@ -109,11 +109,13 @@ function clearSearch() {
             value={searchQuery}
             oninput={handleSearch}
             placeholder="Search HowCanI..."
+            aria-label="Search questions"
             class="input pl-9 pr-8 py-1.5 font-mono"
           />
           {#if searchQuery}
             <button
               onclick={clearSearch}
+              aria-label="Clear search"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -175,7 +177,7 @@ function clearSearch() {
 
       <!-- User icon (always visible, rightmost) -->
       {#if authState.isAuthenticated && authState.user}
-        <Button variant="icon" onclick={logout} title={authState.user.username}>
+        <Button variant="icon" onclick={logout} title="Log out {authState.user.username}">
           <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor">
             <path
               fill-rule="evenodd"
@@ -185,7 +187,7 @@ function clearSearch() {
           </svg>
         </Button>
       {:else if !authState.isLoading}
-        <Button variant="icon" onclick={() => navigate('/login')}>
+        <Button variant="icon" onclick={() => navigate('/login')} title="Login">
           <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path
               stroke-linecap="round"
@@ -212,7 +214,7 @@ function clearSearch() {
         </Button>
       {/if}
 
-      <a href="/" use:link>
+      <a href="/" use:link aria-label="HowCanI home">
         <svg class="h-7" viewBox="0 0 500 120" xmlns="http://www.w3.org/2000/svg">
           <rect fill="hsl(var(--primary))" x="10" y="10" width="100" height="100" rx="25" ry="25" />
           <rect fill="hsl(var(--primary-foreground))" x="38" y="35" width="14" height="50" />
@@ -236,7 +238,7 @@ function clearSearch() {
       </a>
     </div>
     <div class="flex items-center gap-2">
-      <Button variant="icon" onclick={toggleTheme}>
+      <Button variant="icon" onclick={toggleTheme} title="Toggle dark mode">
         {#if isDark()}
           <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path
@@ -268,7 +270,7 @@ function clearSearch() {
         </Button>
       {/if}
       {#if authState.isAuthenticated && authState.user}
-        <Button variant="mobile-user" onclick={logout} title={authState.user.username}>
+        <Button variant="mobile-user" onclick={logout} title="Log out {authState.user.username}">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
             <path
               fill-rule="evenodd"
@@ -278,7 +280,7 @@ function clearSearch() {
           </svg>
         </Button>
       {:else if !authState.isLoading}
-        <Button variant="mobile-user" onclick={() => navigate('/login')}>
+        <Button variant="mobile-user" onclick={() => navigate('/login')} title="Login">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path
               stroke-linecap="round"
@@ -313,11 +315,13 @@ function clearSearch() {
           value={searchQuery}
           oninput={handleSearch}
           placeholder="Search HowCanI..."
+          aria-label="Search questions"
           class="input pl-9 pr-8 py-2 bg-card font-mono"
         />
         {#if searchQuery}
           <button
             onclick={clearSearch}
+            aria-label="Clear search"
             class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
