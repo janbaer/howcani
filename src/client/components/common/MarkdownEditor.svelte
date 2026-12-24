@@ -1,9 +1,10 @@
 <script lang="ts">
+import { history, historyKeymap, standardKeymap } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
 import { Compartment, EditorState } from '@codemirror/state';
-import { EditorView, lineNumbers, placeholder as cmPlaceholder } from '@codemirror/view';
+import { EditorView, keymap, lineNumbers, placeholder as cmPlaceholder } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { onDestroy, onMount } from 'svelte';
 
@@ -68,6 +69,8 @@ onMount(() => {
     doc: value || '',
     extensions: [
       lineNumbers(),
+      history(),
+      keymap.of([...standardKeymap, ...historyKeymap]),
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ 'aria-label': label }),
       cmPlaceholder(placeholderText || 'Enter markdown here...'),

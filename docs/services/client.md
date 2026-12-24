@@ -16,7 +16,7 @@ Satisfies: R4 · Origin: #18 · Date: 2026-02-18
 
 ## The editor is CodeMirror, wrapped by hand
 
-Carta hit Svelte 5 and native `<dialog>` problems and was dropped. External `value` changes go through `view.dispatch`, and the sync effect must not fire `onChange` for them, or it loops. Read-only is toggled through a `Compartment`. Create and edit share `ItemFormModal`: `item === null` opens create mode, an `Item` opens edit mode, `undefined` keeps it closed.
+Carta hit Svelte 5 and native `<dialog>` problems and was dropped. External `value` changes go through `view.dispatch`, and the sync effect must not fire `onChange` for them, or it loops. Read-only is toggled through a `Compartment`. The keymap has to be added explicitly: without it Firefox inserts no second empty line and undo does nothing. It is `standardKeymap`, because `defaultKeymap` binds Ctrl+Enter, which saves the dialog. Create and edit share `ItemFormModal`: `item === null` opens create mode, an `Item` opens edit mode, `undefined` keeps it closed.
 
 Satisfies: R3 · Origin: implement-item-management-ui, #50 · Date: 2026-02-09, 2026-03-01
 
