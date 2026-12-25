@@ -2,6 +2,12 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.165 - 2026-12-25
+---
+
+- The main actions of the question list have keyboard shortcuts: Alt+N for a new question, Alt+/ for the search, Alt+G for the tags and Alt+Q for the first question. With many tags it took almost 100 presses of Tab to reach a question.
+- Alt+K or the new button in the header shows all keys, because nothing in the app mentioned the ones that already existed.
+
 ## 3.0.164 - 2026-12-25
 ---
 
