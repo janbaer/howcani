@@ -2,6 +2,12 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.164 - 2026-12-25
+---
+
+- Renaming or deleting a tag that was selected as a filter made the questions look lost: the filter kept the old name and the list stayed empty, also after a reload. The filter now follows the change in the browser where it was made.
+- An open dialog for editing or deleting a tag no longer blocks the page when the window gets narrower. It became invisible there, and the page looked frozen until Escape was pressed.
+
 ## 3.0.163 - 2026-12-25
 ---
 
