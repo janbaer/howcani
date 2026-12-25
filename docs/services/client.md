@@ -8,6 +8,12 @@ Tags and search are stored under `howcani_filter_<username>` so they survive the
 
 Satisfies: R5, R6 · Origin: #58 · Date: 2026-03-06
 
+## The saved filter follows a tag change only where it happens
+
+The filter stores tag names, so renaming or deleting a selected tag rewrites it before the list reloads. Only the browser where the change happens does this; a filter saved in another browser keeps the old name.
+
+Satisfies: R6, R17 · Origin: #249 · Date: 2026-12-25
+
 ## The code copy button is added after sanitization
 
 A `$effect` adds the button to each `<pre>` after `{@html}` has rendered. A custom `marked` renderer would not work: DOMPurify strips the button and its handlers, and allowing them would weaken the sanitizing. Added afterwards, it opens no XSS surface.
@@ -37,6 +43,12 @@ Satisfies: R15 · Origin: #68, mobile-tag-list · Date: 2026-03-09, 2026-02-14
 Escape, the focus staying inside and its return to the menu button come from `showModal()`, there is no key handling. The menu button focuses itself before the menu opens, because Safari does not focus a tapped button. The dialog element is always rendered, only its open state changes: removed while open, it would not give the focus back. It has to be closed at `lg`, not hidden with a class, because a hidden modal still blocks the whole page.
 
 Satisfies: R6, R15 · Origin: #242 · Date: 2026-12-25
+
+## A modal is not placed inside an element a breakpoint hides
+
+A hidden modal still blocks the whole page, so the tag edit and delete dialogs sit with the other modals at the end of `ItemList`, not in the `hidden lg:block` sidebar that opens them. Unlike the tag overlay they stay open below `lg`, because closing them would discard what was typed.
+
+Satisfies: R15 · Origin: #249 · Date: 2026-12-25
 
 ## Reduced motion stops movement, not fades
 

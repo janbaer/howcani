@@ -1,35 +1,23 @@
 <script lang="ts">
 import type { TagWithCount } from '../../lib/items.svelte';
-import TagDeleteConfirmModal from './TagDeleteConfirmModal.svelte';
-import TagEditModal from './TagEditModal.svelte';
 
 interface Props {
   tags: TagWithCount[];
   selectedTags: string[];
   onToggleTag: (tagName: string) => void;
-  onSaveTag: (id: string, data: { name: string; color: string }) => Promise<void>;
-  onDeleteTag: (id: string) => Promise<void>;
+  onEditTag: (tag: TagWithCount) => void;
+  onDeleteTag: (tag: TagWithCount) => void;
   isOwner: boolean;
 }
 
-const { tags, selectedTags, onToggleTag, onSaveTag, onDeleteTag, isOwner }: Props = $props();
-
-let editingTag = $state<TagWithCount | null>(null);
-let deletingTag = $state<TagWithCount | null>(null);
-
-const existingTagNames = $derived(tags.map((t) => t.name));
-
-function closeModals() {
-  editingTag = null;
-  deletingTag = null;
-}
+const { tags, selectedTags, onToggleTag, onEditTag, onDeleteTag, isOwner }: Props = $props();
 
 function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
   if (!isOwner) return;
 
   if (e.key === 'Delete' || e.key === 'Backspace') {
     e.preventDefault();
-    deletingTag = tag;
+    onDeleteTag(tag);
   }
 }
 </script>
@@ -75,7 +63,7 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
               >
                 <button
                   type="button"
-                  onclick={() => (editingTag = tag)}
+                  onclick={() => onEditTag(tag)}
                   class="rounded p-0.5 hover:bg-muted transition-colors focus-ring-inset"
                   aria-label="Edit tag '{tag.name}'"
                   title="Edit tag"
@@ -96,7 +84,7 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
                 </button>
                 <button
                   type="button"
-                  onclick={() => (deletingTag = tag)}
+                  onclick={() => onDeleteTag(tag)}
                   class="rounded p-0.5 hover:bg-muted transition-colors focus-ring-inset"
                   aria-label="Delete tag '{tag.name}'"
                   title="Delete tag"
@@ -123,8 +111,3 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
     </ul>
   </nav>
 </aside>
-
-<!-- Modals -->
-<TagEditModal tag={editingTag} existingTags={existingTagNames} onSave={onSaveTag} onClose={closeModals} />
-
-<TagDeleteConfirmModal tag={deletingTag} onDelete={onDeleteTag} onClose={closeModals} />

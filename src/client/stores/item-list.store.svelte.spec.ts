@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
-import type { Item } from '../lib/items.svelte';
-import { stubBrowser } from '../lib/test-helpers';
+import type { Item, TagWithCount } from '../lib/items.svelte';
+import { stubBrowser, stubFetch } from '../lib/test-helpers';
 
 stubBrowser();
 const { ItemListStore } = await import('./item-list.store.svelte');
@@ -98,25 +98,31 @@ describe('ItemListStore card keys', () => {
 
 describe('ItemListStore tag changes', () => {
   const calls: string[] = [];
+  let requestedTags: string | null = null;
 
   beforeEach(() => {
     calls.length = 0;
+    requestedTags = null;
     resizeWindow(390, 844);
     globalThis.fetch = mock(async (url: string, init?: RequestInit) => {
-      const { pathname } = new URL(url, 'http://localhost');
+      const { pathname, searchParams } = new URL(url, 'http://localhost');
       calls.push(`${init?.method ?? 'GET'} ${pathname}`);
-      if (pathname.endsWith('/items')) return Response.json({ items: [], total: 0 });
+      if (pathname.endsWith('/items')) {
+        requestedTags = searchParams.get('tags');
+        return Response.json({ items: [], total: 0 });
+      }
       if (pathname.endsWith('/tags')) return Response.json({ tags: [{ id: '2', name: 'bun' }] });
       return Response.json({ tag: { id: '1', name: 'new' } });
     }) as unknown as typeof fetch;
   });
 
+  type Store = InstanceType<typeof ItemListStore>;
+  const rename = (store: Store) => store.updateTag('jan', '1', { name: 'new', color: 'fff' }, '');
+  const remove = (store: Store) => store.deleteTag('jan', '1', '');
+
   test.each([
-    [
-      'updating',
-      (store: InstanceType<typeof ItemListStore>) => store.updateTag('jan', '1', { name: 'new', color: 'fff' }, ''),
-    ],
-    ['deleting', (store: InstanceType<typeof ItemListStore>) => store.deleteTag('jan', '1', '')],
+    ['updating', rename],
+    ['deleting', remove],
   ])('%s a tag reloads tags and items afterwards', async (_, change) => {
     const store = new ItemListStore();
     await change(store);
@@ -124,5 +130,37 @@ describe('ItemListStore tag changes', () => {
     expect(calls[0]).toMatch(/^(PATCH|PUT|DELETE) .*\/jan\/tags\/1$/);
     expect(calls.slice(1).sort()).toEqual(['GET /api/jan/items', 'GET /api/jan/tags']);
     expect(store.tags.map((t) => t.name)).toEqual(['bun']);
+  });
+
+  function storeWithFilter() {
+    localStorage.removeItem('howcani_filter_jan');
+    const store = new ItemListStore();
+    store.tags = [{ id: '1', name: 'old' } as TagWithCount];
+    store.toggleTag('old', 'jan', '');
+    store.toggleTag('bun', 'jan', '');
+    return store;
+  }
+
+  const savedTags = () => JSON.parse(localStorage.getItem('howcani_filter_jan') ?? '{}').tags;
+
+  test.each([
+    ['renaming', rename, ['new', 'bun']],
+    ['deleting', remove, ['bun']],
+  ])('%s a selected tag changes the filter', async (_, change, expected) => {
+    const store = storeWithFilter();
+    await change(store);
+
+    expect(store.selectedTags).toEqual(expected);
+    expect(savedTags()).toEqual(expected);
+    expect(requestedTags).toBe(expected.join(','));
+  });
+
+  test('a refused change leaves the filter unchanged', async () => {
+    const store = storeWithFilter();
+    stubFetch({ '/jan/tags/1': { status: 409, body: { error: { code: 'CONFLICT', message: 'refused' } } } });
+
+    await expect(remove(store)).rejects.toThrow('refused');
+    expect(store.selectedTags).toEqual(['old', 'bun']);
+    expect(savedTags()).toEqual(['old', 'bun']);
   });
 });

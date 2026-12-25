@@ -8,6 +8,8 @@ import ActiveFilters from '../components/itemlist/ActiveFilters.svelte';
 import ItemCard from '../components/itemlist/ItemCard.svelte';
 import MobileTagChips from '../components/itemlist/MobileTagChips.svelte';
 import MobileTagOverlay from '../components/itemlist/MobileTagOverlay.svelte';
+import TagDeleteConfirmModal from '../components/tags/TagDeleteConfirmModal.svelte';
+import TagEditModal from '../components/tags/TagEditModal.svelte';
 import TagSidebar from '../components/tags/TagSidebar.svelte';
 import { getAuthState } from '../lib/auth.svelte';
 import { getCreateModalState, openCreateModal } from '../lib/create-modal.svelte';
@@ -162,8 +164,8 @@ $effect(() => {
           tags={store.tags}
           selectedTags={store.selectedTags}
           onToggleTag={toggleTag}
-          onSaveTag={handleSaveTag}
-          onDeleteTag={handleDeleteTag}
+          onEditTag={(tag) => (store.editingTag = tag)}
+          onDeleteTag={(tag) => (store.deletingTag = tag)}
           {isOwner}
         />
       </div>
@@ -291,6 +293,15 @@ $effect(() => {
 />
 
 <ItemDeleteConfirmModal item={store.deletingItem} onDelete={handleDelete} onClose={() => store.closeModals()} />
+
+<TagEditModal
+  tag={store.editingTag}
+  existingTags={store.tags.map((t) => t.name)}
+  onSave={handleSaveTag}
+  onClose={() => store.closeModals()}
+/>
+
+<TagDeleteConfirmModal tag={store.deletingTag} onDelete={handleDeleteTag} onClose={() => store.closeModals()} />
 
 <style>
 .items-masonry {

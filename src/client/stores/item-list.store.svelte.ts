@@ -26,6 +26,8 @@ export class ItemListStore {
   tagError = $state<string | null>(null);
   editingItem = $state<Item | null | undefined>(undefined);
   deletingItem = $state<Item | null | undefined>(undefined);
+  editingTag = $state<TagWithCount | null>(null);
+  deletingTag = $state<TagWithCount | null>(null);
 
   private searchRestoredForUser: string | null = null;
 
@@ -106,13 +108,26 @@ export class ItemListStore {
   }
 
   async updateTag(username: string, id: string, data: { name: string; color: string }, searchQuery: string) {
-    await updateTagService(username, id, data);
+    const oldName = this.tags.find((t) => t.id === id)?.name;
+    const tag = await updateTagService(username, id, data);
+    this.followTagChange(username, searchQuery, oldName, tag.name);
     await this.reloadAfterTagChange(username, searchQuery);
   }
 
   async deleteTag(username: string, id: string, searchQuery: string) {
+    const oldName = this.tags.find((t) => t.id === id)?.name;
     await deleteTagService(username, id);
+    this.followTagChange(username, searchQuery, oldName);
     await this.reloadAfterTagChange(username, searchQuery);
+  }
+
+  private followTagChange(username: string, searchQuery: string, oldName?: string, newName?: string) {
+    if (!oldName || !this.selectedTags.includes(oldName)) return;
+
+    this.selectedTags = newName
+      ? [...new Set(this.selectedTags.map((t) => (t === oldName ? newName : t)))]
+      : this.selectedTags.filter((t) => t !== oldName);
+    this.saveFilter(username, this.selectedTags, searchQuery);
   }
 
   private async reloadAfterTagChange(username: string, searchQuery: string) {
@@ -138,6 +153,8 @@ export class ItemListStore {
     closeCreateModal();
     this.editingItem = undefined;
     this.deletingItem = undefined;
+    this.editingTag = null;
+    this.deletingTag = null;
   }
 
   async saveItem(user: User, data: ItemCreateData) {
