@@ -2,6 +2,12 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.163 - 2026-12-25
+---
+
+- The tag menu on small screens and the tag sidebar can be used with the keyboard. The menu ignored Escape and left the focus on the page behind it, and in the sidebar the edit and delete buttons sat inside the tag's own button.
+- When the system asks for reduced motion, only spinners and loading placeholders still move. The animations ignored that setting, which is made for people who get dizzy from them.
+
 ## 3.0.162 - 2026-12-24
 ---
 
