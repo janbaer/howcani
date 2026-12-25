@@ -4,6 +4,7 @@ import { getAuthState, logout } from '../../lib/auth.svelte';
 import { openCreateModal } from '../../lib/create-modal.svelte';
 import { getCurrentPath, link, navigate } from '../../lib/router.svelte';
 import { getSearchQuery, persistSearch, setSearchQuery } from '../../lib/search-state.svelte';
+import { openShortcutHelp } from '../../lib/shortcuts.svelte';
 import { getTagOverlayState, toggleTagOverlay } from '../../lib/tag-overlay.svelte';
 import { isDark, toggleTheme } from '../../lib/theme.svelte';
 import Button from '../common/Button.svelte';
@@ -45,6 +46,10 @@ function handleSearch(e: Event) {
     setSearchQuery(value);
     if (authState.user) persistSearch(authState.user.username, value);
   }, 300);
+}
+
+function leaveSearch(e: KeyboardEvent) {
+  if (e.key === 'Escape') (e.currentTarget as HTMLInputElement).blur();
 }
 
 function clearSearch() {
@@ -115,6 +120,8 @@ function clearSearch() {
             type="text"
             value={searchQuery}
             oninput={handleSearch}
+            onkeydown={leaveSearch}
+            data-shortcut="search"
             placeholder="Search HowCanI..."
             aria-label="Search questions"
             class="input pl-9 pr-8 py-1.5 font-mono"
@@ -166,6 +173,13 @@ function clearSearch() {
             />
           </svg>
         {/if}
+      </Button>
+
+      <Button variant="icon" onclick={openShortcutHelp} title="Keyboard shortcuts">
+        <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <rect x="2.25" y="5.25" width="19.5" height="13.5" rx="2.25" />
+          <path stroke-linecap="round" d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M18 12h.01M8 15.25h8" />
+        </svg>
       </Button>
 
       <!-- Settings link -->
@@ -321,6 +335,8 @@ function clearSearch() {
           type="text"
           value={searchQuery}
           oninput={handleSearch}
+          onkeydown={leaveSearch}
+          data-shortcut="search"
           placeholder="Search HowCanI..."
           aria-label="Search questions"
           class="input pl-9 pr-8 py-2 bg-card font-mono"

@@ -25,3 +25,4 @@ This document lists what the project must do, one requirement per line with a st
 - **R21** The system SHALL let a user export their own items as a JSON file on demand.
 - **R22** The system SHALL send security headers that let a page run only the app's own scripts.
 - **R23** The system SHALL NOT load fonts from third parties.
+- **R24** The system SHALL offer keyboard shortcuts for the main actions of the question list and show them in the app.

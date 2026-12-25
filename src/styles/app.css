@@ -111,6 +111,10 @@
   @apply mt-6 flex justify-end gap-3;
 }
 
+@utility focus-ring {
+  @apply focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring;
+}
+
 @utility focus-ring-inset {
   @apply focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring;
 }

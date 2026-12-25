@@ -2,10 +2,12 @@
 import { cubicOut } from 'svelte/easing';
 import { prefersReducedMotion } from 'svelte/motion';
 import { fly } from 'svelte/transition';
+import ShortcutHelpModal from './components/common/ShortcutHelpModal.svelte';
 import UpdateBanner from './components/common/UpdateBanner.svelte';
 import Layout from './components/layout/Layout.svelte';
 import { checkAuth, getAuthState } from './lib/auth.svelte';
 import { getCurrentPath, matchRoute, type RouteMatch, setRoutes, subscribe } from './lib/router.svelte';
+import { handleShortcut } from './lib/shortcuts.svelte';
 import { initVersionCheck } from './lib/version.svelte';
 import Home from './pages/Home.svelte';
 import ItemDetail from './pages/ItemDetail.svelte';
@@ -44,6 +46,8 @@ const routeParams = $derived(match?.params ?? {});
 const motion = $derived(prefersReducedMotion.current ? 0 : 1);
 </script>
 
+<svelte:window onkeydown={handleShortcut} />
+
 <UpdateBanner />
 <Layout appShell={Component === ItemList}>
   {#if authState.isLoading}
@@ -62,3 +66,4 @@ const motion = $derived(prefersReducedMotion.current ? 0 : 1);
     {/key}
   {/if}
 </Layout>
+<ShortcutHelpModal />

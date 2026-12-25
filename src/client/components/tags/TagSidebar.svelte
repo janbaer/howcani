@@ -38,6 +38,7 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
               onclick={() => onToggleTag(tag.name)}
               onkeydown={(e) => handleKeyDown(tag, e)}
               class="tag-nav-item min-w-0"
+              data-shortcut="tag"
             >
               <!-- Checkbox indicator -->
               <span class="tag-nav-checkbox {isSelected ? 'border-primary bg-primary' : 'border-border'}">

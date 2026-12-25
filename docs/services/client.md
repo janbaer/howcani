@@ -34,7 +34,7 @@ Satisfies: R15 · Origin: #241 · Date: 2026-12-24
 
 ## App shell mode is opt-in, the `lg` classes move together
 
-ItemList uses fixed-height regions with independent scroll through `Layout appShell`; new pages that need it must pass `appShell={true}`. The `{#key path}` wrapper in `App.svelte` needs `h-full` or the page collapses. Below `lg` (1024px) the sidebar is replaced by a chip strip and a slide-in overlay. The `lg` classes and the `64rem` media query in ItemList and the `lg` class in the header must change together. The overlay toggle sits in the header below `md` only, so between 768 and 1023px nothing opens it; accepted, that width is not used.
+ItemList uses fixed-height regions with independent scroll through `Layout appShell`; new pages that need it must pass `appShell={true}`. The `{#key path}` wrapper in `App.svelte` needs `h-full` or the page collapses. Below `lg` (1024px) the sidebar is replaced by a chip strip and a slide-in overlay. The `lg` classes and the `64rem` media query in ItemList and the `lg` class in the header must change together. The overlay toggle sits in the header below `md` only, so between 768 and 1023px only Alt+G opens it; accepted, that width is not used.
 
 Satisfies: R15 · Origin: #68, mobile-tag-list · Date: 2026-03-09, 2026-02-14
 
@@ -43,6 +43,12 @@ Satisfies: R15 · Origin: #68, mobile-tag-list · Date: 2026-03-09, 2026-02-14
 Escape, the focus staying inside and its return to the menu button come from `showModal()`, there is no key handling. The menu button focuses itself before the menu opens, because Safari does not focus a tapped button. The dialog element is always rendered, only its open state changes: removed while open, it would not give the focus back. It has to be closed at `lg`, not hidden with a class, because a hidden modal still blocks the whole page.
 
 Satisfies: R6, R15 · Origin: #242 · Date: 2026-12-25
+
+## Keyboard shortcuts are Alt combinations
+
+Single keys are not used because Vimium takes `n`, `/`, `t` and `?` before the page sees them. The shortcuts stay quiet while a modal is open, which they detect with `dialog:modal`: every dialog has to be a native `<dialog>` opened with `showModal()`, otherwise the keys act behind it.
+
+Satisfies: R24 · Origin: #250 · Date: 2026-12-25
 
 ## A modal is not placed inside an element a breakpoint hides
 

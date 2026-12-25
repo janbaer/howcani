@@ -38,13 +38,19 @@ function handleCardClick(e: MouseEvent) {
 </script>
 
 <article
-  class="item-card group card flex flex-col p-4 shadow-sm cursor-pointer"
+  class="item-card group card focus-ring flex flex-col p-4 shadow-sm cursor-pointer"
   onclick={handleCardClick}
   tabindex={isOwner ? 0 : -1}
   onkeydown={(e) => onKeyDown(item, e)}
+  data-shortcut={isOwner ? 'question' : undefined}
 >
   <div class="flex-1 flex flex-col">
-    <a href="/{username}/items/{item.id}" use:link class="block">
+    <a
+      href="/{username}/items/{item.id}"
+      use:link
+      class="focus-ring block rounded-sm"
+      data-shortcut={isOwner ? undefined : 'question'}
+    >
       <div class="flex gap-2 mb-3">
         <h2 class="text-sm font-semibold text-card-foreground group-hover:text-primary transition-colors leading-snug">
           {item.question}
