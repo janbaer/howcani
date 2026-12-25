@@ -20,7 +20,7 @@ const { username, open, loading, groups, ontoggle }: Props = $props();
   >
     Possible duplicates across your knowledge base
     <svg
-      class="h-4 w-4 transition-transform duration-200 {open ? 'rotate-180' : ''}"
+      class="h-4 w-4 transition-transform duration-200 motion-reduce:transition-none {open ? 'rotate-180' : ''}"
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"

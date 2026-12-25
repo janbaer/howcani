@@ -76,7 +76,7 @@ function handleCustomInput(e: Event) {
         <button
           type="button"
           onclick={() => selectColor(color)}
-          class="group relative flex h-11 w-11 items-center justify-center rounded-md border-2 transition-all hover:scale-110
+          class="group relative flex h-11 w-11 items-center justify-center rounded-md border-2 transition-all motion-safe:hover:scale-110
             {value.toLowerCase() === color.toLowerCase()
             ? 'border-primary ring-2 ring-primary/20'
             : 'border-border hover:border-primary/50'}"

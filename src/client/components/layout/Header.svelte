@@ -1,4 +1,5 @@
 <script lang="ts">
+import { prefersReducedMotion } from 'svelte/motion';
 import { getAuthState, logout } from '../../lib/auth.svelte';
 import { openCreateModal } from '../../lib/create-modal.svelte';
 import { getCurrentPath, link, navigate } from '../../lib/router.svelte';
@@ -28,6 +29,12 @@ const isItemsPage = $derived(currentPath.includes('/items') && !currentPath.matc
 $effect(() => {
   searchQuery = getSearchQuery();
 });
+
+function openTagMenu(e: MouseEvent) {
+  // Safari does not focus a tapped button, the dialog would return the focus elsewhere
+  (e.currentTarget as HTMLElement).focus();
+  toggleTagOverlay();
+}
 
 function handleSearch(e: Event) {
   const value = (e.target as HTMLInputElement).value;
@@ -68,7 +75,7 @@ function clearSearch() {
           </linearGradient>
         </defs>
         <rect fill="hsl(var(--primary))" x="10" y="10" width="100" height="100" rx="25" ry="25" />
-        <g fill={shimmerDone ? 'hsl(var(--primary-foreground))' : 'url(#cometShimmer)'}>
+        <g fill={shimmerDone || prefersReducedMotion.current ? 'hsl(var(--primary-foreground))' : 'url(#cometShimmer)'}>
           <rect x="38" y="35" width="14" height="50" />
           <path d="M 82 35 L 82 85 L 68 85 L 68 62 C 68 62 60 68 52 64 L 52 52 C 60 55 68 45 68 35 Z" />
         </g>
@@ -207,7 +214,7 @@ function clearSearch() {
     <div class="flex items-center gap-3">
       <!-- Hamburger button (only shown on items pages with tags) -->
       {#if isItemsPage && overlayState.isAvailable}
-        <Button variant="icon" onclick={toggleTagOverlay} class="lg:hidden" aria-label="Toggle tag menu">
+        <Button variant="icon" onclick={openTagMenu} class="lg:hidden" aria-label="Toggle tag menu">
           <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>

@@ -3,6 +3,7 @@ import { closeCreateModal } from '../lib/create-modal.svelte';
 import {
   createItem,
   deleteItem as deleteItemService,
+  deleteTag as deleteTagService,
   fetchItems,
   fetchTags,
   type Item,
@@ -10,6 +11,7 @@ import {
   type TagWithCount,
   toOptimisticTags,
   updateItem as updateItemService,
+  updateTag as updateTagService,
 } from '../lib/items.svelte';
 import { setSearchQuery } from '../lib/search-state.svelte';
 
@@ -103,7 +105,17 @@ export class ItemListStore {
     this.loadItems(username, searchQuery, true);
   }
 
-  async handleTagsChanged(username: string, searchQuery: string) {
+  async updateTag(username: string, id: string, data: { name: string; color: string }, searchQuery: string) {
+    await updateTagService(username, id, data);
+    await this.reloadAfterTagChange(username, searchQuery);
+  }
+
+  async deleteTag(username: string, id: string, searchQuery: string) {
+    await deleteTagService(username, id);
+    await this.reloadAfterTagChange(username, searchQuery);
+  }
+
+  private async reloadAfterTagChange(username: string, searchQuery: string) {
     await Promise.all([
       fetchTags(username).then((data) => {
         this.tags = data;

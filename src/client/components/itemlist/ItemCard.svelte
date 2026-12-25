@@ -119,6 +119,11 @@ function handleCardClick(e: MouseEvent) {
   .item-card:hover {
     border-color: hsl(var(--primary) / 0.45);
     box-shadow: 0 6px 20px -6px hsl(var(--primary) / 0.25);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .item-card:hover {
     transform: translateY(-2px);
   }
 }

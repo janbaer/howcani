@@ -1,7 +1,5 @@
 <script lang="ts">
-import { getAuthState } from '../../lib/auth.svelte';
 import type { TagWithCount } from '../../lib/items.svelte';
-import { deleteTag as deleteTagService, updateTag as updateTagService } from '../../lib/items.svelte';
 import TagDeleteConfirmModal from './TagDeleteConfirmModal.svelte';
 import TagEditModal from './TagEditModal.svelte';
 
@@ -9,42 +7,17 @@ interface Props {
   tags: TagWithCount[];
   selectedTags: string[];
   onToggleTag: (tagName: string) => void;
-  onTagsChanged: () => Promise<void>;
+  onSaveTag: (id: string, data: { name: string; color: string }) => Promise<void>;
+  onDeleteTag: (id: string) => Promise<void>;
   isOwner: boolean;
 }
 
-const { tags, selectedTags, onToggleTag, onTagsChanged, isOwner }: Props = $props();
-
-const authState = getAuthState();
+const { tags, selectedTags, onToggleTag, onSaveTag, onDeleteTag, isOwner }: Props = $props();
 
 let editingTag = $state<TagWithCount | null>(null);
 let deletingTag = $state<TagWithCount | null>(null);
 
 const existingTagNames = $derived(tags.map((t) => t.name));
-
-function handleEditClick(tag: TagWithCount, e: MouseEvent) {
-  e.stopPropagation();
-  editingTag = tag;
-}
-
-function handleDeleteClick(tag: TagWithCount, e: MouseEvent) {
-  e.stopPropagation();
-  deletingTag = tag;
-}
-
-async function handleSaveTag(id: string, data: { name: string; color: string }) {
-  if (!authState.user) return;
-
-  await updateTagService(authState.user.username, id, data);
-  await onTagsChanged();
-}
-
-async function handleDeleteTag(id: string) {
-  if (!authState.user) return;
-
-  await deleteTagService(authState.user.username, id);
-  await onTagsChanged();
-}
 
 function closeModals() {
   editingTag = null;
@@ -52,7 +25,7 @@ function closeModals() {
 }
 
 function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
-  if (!isOwner || e.target !== e.currentTarget) return;
+  if (!isOwner) return;
 
   if (e.key === 'Delete' || e.key === 'Backspace') {
     e.preventDefault();
@@ -67,38 +40,43 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
       {#each tags as tag}
         {@const isSelected = selectedTags.includes(tag.name)}
         <li>
-          <button
-            onclick={() => onToggleTag(tag.name)}
-            onkeydown={(e) => handleKeyDown(tag, e)}
-            class="group tag-nav-item {isSelected
+          <div
+            class="group flex items-center rounded-md transition-colors {isSelected
               ? 'bg-primary/10 text-primary font-medium'
               : 'text-sidebar-foreground hover:bg-muted'}"
           >
-            <!-- Checkbox indicator -->
-            <span class="tag-nav-checkbox {isSelected ? 'border-primary bg-primary' : 'border-border'}">
-              {#if isSelected}
-                <svg
-                  class="h-3 w-3 text-primary-foreground"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="3"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
-              {/if}
-            </span>
+            <button
+              type="button"
+              onclick={() => onToggleTag(tag.name)}
+              onkeydown={(e) => handleKeyDown(tag, e)}
+              class="tag-nav-item min-w-0"
+            >
+              <!-- Checkbox indicator -->
+              <span class="tag-nav-checkbox {isSelected ? 'border-primary bg-primary' : 'border-border'}">
+                {#if isSelected}
+                  <svg
+                    class="h-3 w-3 text-primary-foreground"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                {/if}
+              </span>
 
-            <span class="truncate font-mono text-xs">{tag.name}</span>
+              <span class="truncate font-mono text-xs">{tag.name}</span>
+            </button>
 
             {#if isOwner}
               <span
-                class="ml-auto flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity"
+                class="mr-2 flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity"
               >
                 <button
                   type="button"
-                  onclick={(e) => handleEditClick(tag, e)}
-                  class="rounded p-0.5 hover:bg-muted transition-colors"
+                  onclick={() => (editingTag = tag)}
+                  class="rounded p-0.5 hover:bg-muted transition-colors focus-ring-inset"
                   aria-label="Edit tag '{tag.name}'"
                   title="Edit tag"
                 >
@@ -118,8 +96,8 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
                 </button>
                 <button
                   type="button"
-                  onclick={(e) => handleDeleteClick(tag, e)}
-                  class="rounded p-0.5 hover:bg-muted transition-colors"
+                  onclick={() => (deletingTag = tag)}
+                  class="rounded p-0.5 hover:bg-muted transition-colors focus-ring-inset"
                   aria-label="Delete tag '{tag.name}'"
                   title="Delete tag"
                 >
@@ -139,7 +117,7 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
                 </button>
               </span>
             {/if}
-          </button>
+          </div>
         </li>
       {/each}
     </ul>
@@ -147,6 +125,6 @@ function handleKeyDown(tag: TagWithCount, e: KeyboardEvent) {
 </aside>
 
 <!-- Modals -->
-<TagEditModal tag={editingTag} existingTags={existingTagNames} onSave={handleSaveTag} onClose={closeModals} />
+<TagEditModal tag={editingTag} existingTags={existingTagNames} onSave={onSaveTag} onClose={closeModals} />
 
-<TagDeleteConfirmModal tag={deletingTag} onDelete={handleDeleteTag} onClose={closeModals} />
+<TagDeleteConfirmModal tag={deletingTag} onDelete={onDeleteTag} onClose={closeModals} />

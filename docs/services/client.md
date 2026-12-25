@@ -28,9 +28,21 @@ Satisfies: R15 · Origin: #241 · Date: 2026-12-24
 
 ## App shell mode is opt-in, the `lg` classes move together
 
-ItemList uses fixed-height regions with independent scroll through `Layout appShell`; new pages that need it must pass `appShell={true}`. The `{#key path}` wrapper in `App.svelte` needs `h-full` or the page collapses. Below `lg` (1024px) the sidebar is replaced by a chip strip and a slide-in overlay. The `lg` classes in ItemList, the overlay and the header must change together. The overlay toggle sits in the header below `md` only, so between 768 and 1023px nothing opens it; accepted, that width is not used.
+ItemList uses fixed-height regions with independent scroll through `Layout appShell`; new pages that need it must pass `appShell={true}`. The `{#key path}` wrapper in `App.svelte` needs `h-full` or the page collapses. Below `lg` (1024px) the sidebar is replaced by a chip strip and a slide-in overlay. The `lg` classes and the `64rem` media query in ItemList and the `lg` class in the header must change together. The overlay toggle sits in the header below `md` only, so between 768 and 1023px nothing opens it; accepted, that width is not used.
 
 Satisfies: R15 · Origin: #68, mobile-tag-list · Date: 2026-03-09, 2026-02-14
+
+## The tag overlay is a modal `<dialog>`
+
+Escape, the focus staying inside and its return to the menu button come from `showModal()`, there is no key handling. The menu button focuses itself before the menu opens, because Safari does not focus a tapped button. The dialog element is always rendered, only its open state changes: removed while open, it would not give the focus back. It has to be closed at `lg`, not hidden with a class, because a hidden modal still blocks the whole page.
+
+Satisfies: R6, R15 · Origin: #242 · Date: 2026-12-25
+
+## Reduced motion stops movement, not fades
+
+With `prefers-reduced-motion` nothing moves except spinners and skeletons, which show that something is loading; colour and opacity fades stay. New animations follow this: their movement goes into the `no-preference` block in `index.html` or behind `motion-safe:`, and a dialog that enters differently sets `--dialog-enter`. CSS alone is not enough for movement started in JS or SVG (page transition, the logo's `<animate>`), those read `prefersReducedMotion` from `svelte/motion`.
+
+Satisfies: R15 · Origin: #242 · Date: 2026-12-25
 
 ## Masonry uses multi-column with a grid enhancement
 

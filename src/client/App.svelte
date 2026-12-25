@@ -1,5 +1,6 @@
 <script lang="ts">
 import { cubicOut } from 'svelte/easing';
+import { prefersReducedMotion } from 'svelte/motion';
 import { fly } from 'svelte/transition';
 import UpdateBanner from './components/common/UpdateBanner.svelte';
 import Layout from './components/layout/Layout.svelte';
@@ -40,6 +41,7 @@ $effect(() => {
 const match: RouteMatch | null = $derived(matchRoute(path));
 const Component = $derived((match?.component ?? NotFound) as typeof Home);
 const routeParams = $derived(match?.params ?? {});
+const motion = $derived(prefersReducedMotion.current ? 0 : 1);
 </script>
 
 <UpdateBanner />
@@ -51,7 +53,10 @@ const routeParams = $derived(match?.params ?? {});
   {:else}
     {#key path}
       <!-- h-full provides a height reference for ItemList's flex layout in appShell mode; no-op on other pages -->
-      <div class="h-full" transition:fly={{ x: 40, y: 12, duration: 280, easing: cubicOut, opacity: 0 }}>
+      <div
+        class="h-full"
+        transition:fly={{ x: 40 * motion, y: 12 * motion, duration: 280, easing: cubicOut, opacity: 0 }}
+      >
         <Component params={routeParams} />
       </div>
     {/key}

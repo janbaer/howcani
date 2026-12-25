@@ -1,4 +1,5 @@
 <script lang="ts">
+import { MediaQuery } from 'svelte/reactivity';
 import { fade } from 'svelte/transition';
 import Button from '../components/common/Button.svelte';
 import ItemDeleteConfirmModal from '../components/common/ItemDeleteConfirmModal.svelte';
@@ -23,7 +24,7 @@ function scrollReveal(node: HTMLElement, index = 0) {
   const delay = Math.min(index * 50, 300);
 
   node.style.opacity = '0';
-  node.style.transform = 'translateY(28px)';
+  node.style.transform = 'translateY(var(--reveal-offset, 0))';
   // Set the shorthand first — it resets transition-delay to 0s internally.
   // The explicit delay must come after so it isn't overwritten by the shorthand.
   node.style.transition = 'opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)';
@@ -65,6 +66,7 @@ const { params }: Props = $props();
 const authState = getAuthState();
 const createModalState = getCreateModalState();
 const store = new ItemListStore();
+const isWide = new MediaQuery('min-width: 64rem');
 
 const username = $derived(params.username);
 const searchQuery = $derived(getSearchQuery());
@@ -73,7 +75,7 @@ const isOwner = $derived(authState.isAuthenticated && authState.user?.username =
 let sentinelElement = $state<HTMLDivElement | null>(null);
 
 $effect(() => {
-  setTagOverlayAvailable(store.tags.length > 0);
+  setTagOverlayAvailable(store.tags.length > 0 && !isWide.current);
   return () => setTagOverlayAvailable(false);
 });
 
@@ -81,8 +83,14 @@ function toggleTag(tagName: string) {
   store.toggleTag(tagName, username, searchQuery);
 }
 
-function handleTagsChanged() {
-  return store.handleTagsChanged(username, searchQuery);
+async function handleSaveTag(id: string, data: { name: string; color: string }) {
+  if (!authState.user) return;
+  await store.updateTag(authState.user.username, id, data, searchQuery);
+}
+
+async function handleDeleteTag(id: string) {
+  if (!authState.user) return;
+  await store.deleteTag(authState.user.username, id, searchQuery);
 }
 
 function handleCardKeyDown(item: Item, e: KeyboardEvent) {
@@ -154,7 +162,8 @@ $effect(() => {
           tags={store.tags}
           selectedTags={store.selectedTags}
           onToggleTag={toggleTag}
-          onTagsChanged={handleTagsChanged}
+          onSaveTag={handleSaveTag}
+          onDeleteTag={handleDeleteTag}
           {isOwner}
         />
       </div>
@@ -296,6 +305,12 @@ $effect(() => {
 .items-masonry > div {
   break-inside: avoid;
   margin-bottom: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .items-masonry > div {
+    --reveal-offset: 28px;
+  }
 }
 
 /* Native masonry: Chromium 144+ via chrome://flags (CSSWG standard proposal) */

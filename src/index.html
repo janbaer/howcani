@@ -212,11 +212,11 @@
       @keyframes fadeIn {
         from {
           opacity: 0;
-          transform: translateY(6px);
+          transform: var(--fade-in-from, none);
         }
         to {
           opacity: 1;
-          transform: translateY(0);
+          transform: none;
         }
       }
       .fade-in {
@@ -235,16 +235,26 @@
       @starting-style {
         dialog[open] {
           opacity: 0;
-          transform: scale(0.88) translateY(-20px);
         }
       }
 
-      /* Theme toggle: radial reveal from the top-right where the button lives */
-      ::view-transition-new(root) {
-        animation: 500ms ease-in-out both theme-reveal-in;
-      }
-      ::view-transition-old(root) {
-        animation: 400ms ease-in-out both theme-reveal-out;
+      /* Movement lives here only, so reduced motion keeps the fades above */
+      @media (prefers-reduced-motion: no-preference) {
+        .fade-in {
+          --fade-in-from: translateY(6px);
+        }
+        @starting-style {
+          dialog[open] {
+            transform: var(--dialog-enter, scale(0.88) translateY(-20px));
+          }
+        }
+        /* Theme toggle: radial reveal from the top-right where the button lives */
+        ::view-transition-new(root) {
+          animation: 500ms ease-in-out both theme-reveal-in;
+        }
+        ::view-transition-old(root) {
+          animation: 400ms ease-in-out both theme-reveal-out;
+        }
       }
       @keyframes theme-reveal-in {
         from {

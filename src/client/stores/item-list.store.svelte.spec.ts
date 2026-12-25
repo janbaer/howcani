@@ -95,3 +95,34 @@ describe('ItemListStore card keys', () => {
     expect(preventDefault).not.toHaveBeenCalled();
   });
 });
+
+describe('ItemListStore tag changes', () => {
+  const calls: string[] = [];
+
+  beforeEach(() => {
+    calls.length = 0;
+    resizeWindow(390, 844);
+    globalThis.fetch = mock(async (url: string, init?: RequestInit) => {
+      const { pathname } = new URL(url, 'http://localhost');
+      calls.push(`${init?.method ?? 'GET'} ${pathname}`);
+      if (pathname.endsWith('/items')) return Response.json({ items: [], total: 0 });
+      if (pathname.endsWith('/tags')) return Response.json({ tags: [{ id: '2', name: 'bun' }] });
+      return Response.json({ tag: { id: '1', name: 'new' } });
+    }) as unknown as typeof fetch;
+  });
+
+  test.each([
+    [
+      'updating',
+      (store: InstanceType<typeof ItemListStore>) => store.updateTag('jan', '1', { name: 'new', color: 'fff' }, ''),
+    ],
+    ['deleting', (store: InstanceType<typeof ItemListStore>) => store.deleteTag('jan', '1', '')],
+  ])('%s a tag reloads tags and items afterwards', async (_, change) => {
+    const store = new ItemListStore();
+    await change(store);
+
+    expect(calls[0]).toMatch(/^(PATCH|PUT|DELETE) .*\/jan\/tags\/1$/);
+    expect(calls.slice(1).sort()).toEqual(['GET /api/jan/items', 'GET /api/jan/tags']);
+    expect(store.tags.map((t) => t.name)).toEqual(['bun']);
+  });
+});
