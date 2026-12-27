@@ -2,6 +2,11 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.166 - 2026-12-27
+---
+
+- Stopping or redeploying the container no longer takes 10 seconds. The server ignored SIGTERM as the first process in the container, so it was always killed after the timeout.
+
 ## 3.0.165 - 2026-12-25
 ---
 
