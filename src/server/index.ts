@@ -22,6 +22,13 @@ import { assertOidcConfigured } from './services/oidc.service';
 import { schedulerService } from './services/scheduler.service';
 import { serveStaticFile } from './static-files';
 
+// PID 1 in the container: without a handler the kernel drops these signals.
+// The cast is needed because @types/bun 1.5.0 hides the signal overloads of process.on.
+// Not under bun test, where an interrupted run would exit 0.
+if (import.meta.main) {
+  for (const signal of ['SIGTERM', 'SIGINT']) (process as NodeJS.EventEmitter).on(signal, () => process.exit(0));
+}
+
 console.log(`[howcani] v${appVersion}`);
 
 loadConfig();
