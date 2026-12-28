@@ -17,9 +17,9 @@ Origin: #239 · Date: 2026-12-23
 
 ## Two type checkers, TypeScript 6 only
 
-`bun check` skips `.svelte` files, so `svelte-check` runs as `check:svelte` on pre-push and in CI, not in pre-commit or Docker. It drives the TypeScript 6 compiler API, so only `typescript@6.0.3` is installed (no TypeScript 7, no `--tsgo`); TypeScript 7 alone makes it abort, and Renovate has majors disabled. `tsconfig.include` must keep `src/**/*.svelte`, it is `svelte-check`'s set of project roots, and components no TS file imports would go unchecked otherwise. Type errors are fixed by correcting types, never with `as any` or `@ts-ignore`.
+`bun check` skips `.svelte` files, so `svelte-check` runs as `check:svelte` on pre-push and in CI, not in pre-commit or Docker. It drives the TypeScript 6 compiler API, so only `typescript@6.0.3` is installed (no TypeScript 7, no `--tsgo`); TypeScript 7 alone makes it abort, and Renovate has majors disabled. Its experimental TypeScript 7 support (4.8.1 with 7.1.2) needs `@sveltejs/ts-content-mapper` and a `contentMappers` entry in `tsconfig.json`, which `bun check` rejects, so the two checkers cannot share one tsconfig. Stay on 6 until that support is stable or `bun check` accepts the entry. `tsconfig.include` must keep `src/**/*.svelte`, it is `svelte-check`'s set of project roots, and components no TS file imports would go unchecked otherwise. Type errors are fixed by correcting types, never with `as any` or `@ts-ignore`.
 
-Origin: #153, #155 · Date: 2026-10-11
+Origin: #153, #155 · Date: 2026-12-28
 
 ## Bun version is pinned in three places, checked on pre-push and in CI
 
