@@ -51,16 +51,14 @@ Users can toggle semantic search per-account in Settings.
 
 ### Building and publishing
 
-```bash
-# Bump patch version, build image, push to registry
-./scripts/build-docker.sh
+Releases are built and rolled out by the Forgejo workflow, see `.release.md`. The script only publishes an image, for when CI is down:
 
-# Or specify bump type
-./scripts/build-docker.sh minor
-./scripts/build-docker.sh major
+```bash
+# Build the version in package.json and push it to the registry
+./scripts/build-docker.sh --no-bump
 ```
 
-Images go to `forgejo.home.janbaer.de/jan/howcani:VERSION` and `:latest`.
+Images go to `forgejo.home.janbaer.de/jan/howcani:VERSION`.
 
 ### Cleaning up old images
 
@@ -89,6 +87,7 @@ Set `FORGEJO_TOKEN` to enable remote cleanup. Local cleanup works without it.
 2. Copy `.env.example` to `.env` and set your values:
 
 ```bash
+HOWCANI_VERSION=<version>    # image tag to run, required by docker-compose.yml
 HOWCANI_PORT=3000
 HOWCANI_DATA_DIR=./data
 HOWCANI_UID=1000
@@ -127,7 +126,7 @@ rm -f /path/to/data/howcani.db-wal /path/to/data/howcani.db-shm
 docker-compose up -d
 ```
 
-**Rollback to a previous version:** update the image tag in `docker-compose.yml` and run `docker-compose pull && docker-compose up -d`.
+**Rollback to a previous version:** set `HOWCANI_VERSION` in `.env` to that version and run `docker-compose pull && docker-compose up -d`. This does not revert the database. For production see `.release.md`.
 
 ## MCP Server
 

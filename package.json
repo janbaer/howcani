@@ -20,7 +20,7 @@
     "check:bun-pins": "bun run scripts/check-bun-pins.ts",
     "check:dist": "bun run scripts/check-dist.ts",
     "check:svelte-lint": "bun run scripts/check-svelte-lint.ts",
-    "check:deploy": "bun run scripts/check-deploy.ts",
+    "check:deploy": "./scripts/check-deploy.sh",
     "db:migrate": "bun run src/server/db/migrate.ts",
     "mcp-inspect": "bunx @modelcontextprotocol/inspector",
     "postinstall": "bunx simple-git-hooks"

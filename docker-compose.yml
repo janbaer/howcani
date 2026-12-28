@@ -1,7 +1,7 @@
 ---
 services:
   howcani:
-    image: forgejo.home.janbaer.de/jan/howcani:latest
+    image: forgejo.home.janbaer.de/jan/howcani:${HOWCANI_VERSION:?set the version to run in .env}
     container_name: howcani
     env_file: .env
     environment:

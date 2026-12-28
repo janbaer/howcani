@@ -7,6 +7,11 @@ name: docker-image
   pull_request:
   workflow_dispatch:
 
+# Without a group, a new push to main would cancel the run before it, even during a rollout.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 env:
   IMAGE: forgejo.home.janbaer.de/jan/howcani
   NTFY_URL: https://ntfy.home.janbaer.de/forgejo-cicd
@@ -60,7 +65,7 @@ jobs:
         id: check
         # The status distinguishes "already released" from "could not ask"; a non-zero
         # exit of docker manifest inspect does not, and building on a registry outage
-        # pushes :latest again and redeploys. No credential: the package is public, so
+        # would replace a published version. No credential: the package is public, so
         # this answers anonymously. Should the repository ever become private, the
         # request turns into a 401 and the job stops here instead of releasing.
         run: |
@@ -99,27 +104,67 @@ jobs:
 
       - name: Build image
         if: steps.check.outputs.exists == 'false'
-        run: docker build -t "$IMAGE:${{ steps.check.outputs.version }}" -t "$IMAGE:latest" .
+        run: docker build -t "$IMAGE:${{ steps.check.outputs.version }}" .
 
       - name: Push image
         if: steps.check.outputs.exists == 'false'
-        # :latest triggers the deploy webhook, so it goes last.
-        run: |
-          docker push "$IMAGE:${{ steps.check.outputs.version }}"
-          docker push "$IMAGE:latest"
+        run: docker push "$IMAGE:${{ steps.check.outputs.version }}"
 
       - name: Remove local image
         if: always() && steps.check.outputs.exists == 'false'
-        run: docker rmi "$IMAGE:${{ steps.check.outputs.version }}" "$IMAGE:latest" || true
-
-      - name: Notify success
-        if: success() && steps.check.outputs.exists == 'false'
-        run: |
-          curl -fsS -H "Title: HowCanI ${{ steps.check.outputs.version }} released" -H "Tags: white_check_mark" \
-            -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}" "$NTFY_URL"
+        run: docker rmi "$IMAGE:${{ steps.check.outputs.version }}" || true
 
       - name: Notify failure
         if: failure()
         run: |
           curl -fsS -H "Title: HowCanI image build failed" -H "Tags: x" -H "Priority: high" \
+            -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}" "$NTFY_URL"
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: docker
+    container:
+      image: node:24-trixie
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v7
+
+      - name: Check whether the version is live
+        id: check
+        # The assignment is on its own line so that a crash of the script ends the job.
+        run: |
+          live=$(scripts/check-deploy.sh --is-live)
+          echo "live=$live" | tee -a "$FORGEJO_OUTPUT"
+
+      - name: Roll out
+        if: steps.check.outputs.live != 'true'
+        # A hanging connection would block every later run on main.
+        timeout-minutes: 10
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        # The key can only run /data/howcani/up.sh on the host. The version is not run as
+        # a command, up.sh reads it from SSH_ORIGINAL_COMMAND.
+        run: |
+          version=$(node -p "require('./package.json').version")
+          key=$(mktemp)
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          ssh -nT -i "$key" -p 22022 -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=.forgejo/ssh/known_hosts \
+            jan@jabasoft-nixos-lxc-01.home.janbaer.de "$version"
+
+      - name: Verify the live version
+        if: steps.check.outputs.live != 'true'
+        run: scripts/check-deploy.sh
+
+      - name: Notify success
+        if: success() && steps.check.outputs.live != 'true'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          curl -fsS -H "Title: HowCanI $version released" -H "Tags: white_check_mark" \
+            -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}" "$NTFY_URL"
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          curl -fsS -H "Title: HowCanI rollout failed" -H "Tags: x" -H "Priority: high" \
             -d "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}" "$NTFY_URL"

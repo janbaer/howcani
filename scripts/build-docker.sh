@@ -135,29 +135,13 @@ fi
 echo -e "${GREEN}✓${NC} Container image built: ${VERSION_TAG}"
 echo ""
 
-# Step 4: Tag as latest
-echo "🏷️  Tagging as latest..."
-LATEST_TAG="${FULL_IMAGE}:latest"
-if ! $CONTAINER_CMD tag "${VERSION_TAG}" "${LATEST_TAG}"; then
-  echo -e "${RED}Error: Tag failed${NC}"
-  exit 1
-fi
-echo -e "${GREEN}✓${NC} Tagged as: ${LATEST_TAG}"
-echo ""
-
-# Step 5: Push to registry
-echo "📤 Pushing images to registry..."
+# Step 4: Push to registry
+echo "📤 Pushing image to registry..."
 if ! $CONTAINER_CMD push "${VERSION_TAG}"; then
-  echo -e "${RED}Error: Failed to push version tag${NC}"
+  echo -e "${RED}Error: Failed to push image${NC}"
   exit 1
 fi
 echo -e "${GREEN}✓${NC} Pushed: ${VERSION_TAG}"
-
-if ! $CONTAINER_CMD push "${LATEST_TAG}"; then
-  echo -e "${RED}Error: Failed to push latest tag${NC}"
-  exit 1
-fi
-echo -e "${GREEN}✓${NC} Pushed: ${LATEST_TAG}"
 echo ""
 
 # Success message
@@ -165,12 +149,7 @@ echo "════════════════════════�
 echo -e "${GREEN}✨ Build and push completed successfully!${NC}"
 echo "═══════════════════════════════════════"
 echo ""
-echo "📦 Version: ${VERSION}"
-echo "🐳 Images pushed:"
-echo "   • ${VERSION_TAG}"
-echo "   • ${LATEST_TAG}"
-echo ""
-echo "To deploy, run:"
-echo "  docker-compose pull"
-echo "  docker-compose up -d"
+echo "To deploy, check that package.json on main has this version, otherwise the next"
+echo "run on main puts the old one back. Then run in /data/howcani on jabasoft-nixos-lxc-01:"
+echo "  ./up.sh ${VERSION}"
 echo ""
