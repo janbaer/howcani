@@ -101,7 +101,7 @@ echo ""
 # Step 1: Bump version
 if [ "$BUMP_TYPE" != "--no-bump" ]; then
   echo "📦 Bumping version ($BUMP_TYPE)..."
-  if ! bun run scripts/bump-version.ts "$BUMP_TYPE"; then
+  if ! bun pm version "$BUMP_TYPE" --no-git-tag-version; then
     echo -e "${RED}Error: Version bump failed${NC}"
     exit 1
   fi

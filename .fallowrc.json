@@ -3,7 +3,6 @@
   "entry": [
     "**/*.spec.ts",
     "build-client.ts",
-    "scripts/bump-version.ts",
     "scripts/check-bun-pins.ts",
     "scripts/check-dist.ts",
     "scripts/check-svelte-lint.ts",
