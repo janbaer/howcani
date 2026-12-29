@@ -2,6 +2,17 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.167 - 2026-12-29
+---
+
+- Took over the open Renovate updates, mainly for the security fixes in three of them:
+  - `elysia` 1.4.34: closes about 20 advisories, most of them in request parsing and validation
+  - `hono` 4.13.28: three security fixes, among them slow parsing of a crafted `Content-Type`
+  - `dompurify` 3.5.2: closes a bypass in `SAFE_FOR_TEMPLATES` and adds hardening
+  - `marked` 18.4.4: fixes tabs in code blocks inside lists and very slow parsing of some inputs
+  - `svelte` 5.63.0: fixes memory leaks and a bound select getting out of sync in Firefox
+  - `@codemirror/view` 6.44.5, `@hono/node-server` 2.2.0, `ip-address` 10.7.8, `fallow` 3.59.1 and `svelte-check` 4.8.2 moved along
+
 ## 3.0.166 - 2026-12-27
 ---
 
