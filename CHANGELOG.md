@@ -2,6 +2,11 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.168 - 2026-12-31
+---
+
+- Dialogs looked like heavy solid boxes over a strongly dimmed page. They are now frosted glass and the page behind stays visible. When the system asks for reduced transparency, they stay solid.
+
 ## 3.0.167 - 2026-12-29
 ---
 
