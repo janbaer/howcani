@@ -72,7 +72,23 @@
 }
 
 @utility dialog {
-  @apply m-auto rounded-xl border border-border bg-card p-0 shadow-2xl backdrop:bg-black/50;
+  @apply m-auto rounded-2xl border border-white/45 bg-card/80 p-0 shadow-2xl
+         inset-shadow-[0_1px_0_rgb(255_255_255/0.6),0_0_24px_-8px_rgb(255_255_255/0.5)]
+         backdrop-blur-lg backdrop-saturate-150 backdrop:bg-black/25
+         dark:border-white/20 dark:bg-card/50
+         dark:inset-shadow-[0_1px_0_rgb(255_255_255/0.3),0_0_24px_-8px_rgb(255_255_255/0.25)];
+
+  --color-muted-foreground: hsl(200 6% 33%);
+
+  @variant dark {
+    --color-muted-foreground: hsl(150 6% 65%);
+    /* The first brightness clips light areas to white, the second caps them, or text on top gets unreadable */
+    backdrop-filter: blur(var(--blur-lg)) brightness(4.375) brightness(0.4) saturate(2);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    @apply border-border bg-card inset-shadow-none backdrop-filter-none backdrop:bg-black/50;
+  }
 }
 
 @utility dialog-title {

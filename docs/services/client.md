@@ -86,6 +86,12 @@ The toggle sets `.dark` on `<html>`. Tailwind's `dark:` follows the OS unless `@
 
 Date: 2026-12-24
 
+## Dialogs are frosted glass with separate values per theme
+
+In dark mode the page behind a dialog is almost black, so the glass only shows with a more transparent card and a brightened backdrop. Two `brightness()` steps do that: their product (1.75) is the visible boost, the second one (0.4) caps how bright a white image behind the dialog can get. A single step makes the text on top unreadable there. Muted text is darker (light) or lighter (dark) inside dialogs to keep its contrast over blurred code blocks; the override has to be `--color-muted-foreground`, because the `--color-*` tokens are resolved on `:root`. With `prefers-reduced-transparency` dialogs are solid.
+
+Date: 2026-12-31
+
 ## The security headers are part of the build
 
 `build-client.ts` sets them on the page in the manifest it hands to the server build, and Bun sends them on every route of the HTML import. Only the built page has them: Bun's dev server injects an inline script the policy would block, and `bun run start` sends none either, so test the policy against `dist/`. The theme script in `index.html` stays inline because it must run before the first paint; the policy allows it by a fixed hash, because one computed during the build would allow any inline script. After a change to the script `check:dist` fails and prints the new hash. The `@font-face` rules are in `index.html` because the bundler cannot resolve `/fonts/` URLs in a stylesheet. Fonts are cached for 30 days, so a changed one gets a new file name. Images in answers load over `https:` only, `http:` and `data:` images are blocked on purpose.
