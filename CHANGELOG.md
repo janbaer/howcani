@@ -2,6 +2,11 @@
 
 This document contains a list of changes in the order of when they were introduced.
 
+## 3.0.169 - 2027-01-01
+---
+
+- In dark mode the page behind a dialog is almost black, so the frosted glass looked like a flat box. Dialogs now have a shine and a brighter edge of their own. Their muted text is lighter, so it stays readable over bright images.
+
 ## 3.0.168 - 2026-12-31
 ---
 
