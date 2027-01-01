@@ -88,7 +88,7 @@ Date: 2026-12-24
 
 ## Dialogs are frosted glass with separate values per theme
 
-In dark mode the page behind a dialog is almost black, so the glass only shows with a more transparent card and a brightened backdrop. Two `brightness()` steps do that: their product (1.75) is the visible boost, the second one (0.4) caps how bright a white image behind the dialog can get. A single step makes the text on top unreadable there. Muted text is darker (light) or lighter (dark) inside dialogs to keep its contrast over blurred code blocks; the override has to be `--color-muted-foreground`, because the `--color-*` tokens are resolved on `:root`. With `prefers-reduced-transparency` dialogs are solid.
+In dark mode the page behind a dialog is almost black, so the glass only shows with a more transparent card and a brightened backdrop. Blur alone shows nothing over black, so the dark card also gets a white gradient as its own shine and a brighter edge. Two `brightness()` steps do that: their product (1.75) is the visible boost, the second one (0.4) caps how bright a white image behind the dialog can get. A single step makes the text on top unreadable there. Muted text is darker (light) or lighter (dark) inside dialogs to keep its contrast over blurred code blocks; the override has to be `--color-muted-foreground`, because the `--color-*` tokens are resolved on `:root`. With `prefers-reduced-transparency` dialogs are solid.
 
 Date: 2026-12-31
 
